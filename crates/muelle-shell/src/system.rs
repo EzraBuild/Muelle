@@ -891,7 +891,7 @@ pub fn clock_lines(_picture: windows::core::PCWSTR) -> ClockLines {
     use windows::Win32::Globalization::{GetTimeFormatEx, TIME_NOSECONDS, TIME_NOTIMEMARKER};
     let (weekday_en, _) = now_text_locale(w!("en-US"), w!("ddd"));
     let weekday_vi = match weekday_en.trim() {
-        "Sun" => "Chủ nhật",
+        "Sun" => "CN",
         "Mon" => "Thứ 2",
         "Tue" => "Thứ 3",
         "Wed" => "Thứ 4",
