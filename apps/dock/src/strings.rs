@@ -21,6 +21,7 @@ mod ru;
 mod tr;
 mod zh;
 mod zh_tw;
+mod vi;
 
 pub struct Strings {
     pub open: &'static str,
@@ -193,6 +194,7 @@ pub fn set_language(language: Language) {
         Language::Ko => UiLanguage::Korean,
         Language::Fa => UiLanguage::Persian,
         Language::Tr => UiLanguage::Turkish,
+        Language::Vi => UiLanguage::Vietnamese,
     };
     let stored = match chosen {
         UiLanguage::Spanish => 1,
@@ -209,6 +211,7 @@ pub fn set_language(language: Language) {
         UiLanguage::Persian => 11,
         UiLanguage::Turkish => 13,
         UiLanguage::German => 12,
+        UiLanguage::Vietnamese => 15,
     };
     LANGUAGE.store(stored, Ordering::Relaxed);
 }
@@ -238,6 +241,7 @@ pub fn text() -> &'static Strings {
         11 => &fa::TEXT,
         13 => &tr::TEXT,
         12 => &de::TEXT,
+        15 => &vi::TEXT,
         _ => &en::TEXT,
     }
 }
@@ -259,6 +263,7 @@ pub fn language() -> Language {
         11 => Language::Fa,
         13 => Language::Tr,
         12 => Language::De,
+        15 => Language::Vi,
         _ => Language::En,
     }
 }
