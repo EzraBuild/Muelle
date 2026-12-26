@@ -46,6 +46,7 @@ pub fn album() -> &'static str {
         Language::Ru => "Открытки",
         Language::Tr => "Kartpostallar",
         Language::Zh | Language::ZhTw => "明信片",
+        Language::Vi => "Bưu thiếp",
         Language::En | Language::Auto => "Postcards",
     }
 }
@@ -65,6 +66,7 @@ fn of(language: Language) -> &'static Texts {
         Language::Tr => &tr::TEXT,
         Language::Zh => &zh::TEXT,
         Language::ZhTw => &zh_tw::TEXT,
+        Language::Vi => &vi::TEXT,
         Language::En | Language::Auto => &en::TEXT,
     }
 }
