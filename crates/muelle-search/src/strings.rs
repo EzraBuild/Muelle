@@ -165,6 +165,7 @@ pub fn for_language(language: Language) -> &'static Strings {
         Language::Ko => UiLanguage::Korean,
         Language::Fa => UiLanguage::Persian,
         Language::Tr => UiLanguage::Turkish,
+        Language::Vi => UiLanguage::Vietnamese,
     };
     catalog(chosen)
 }
@@ -185,6 +186,7 @@ fn catalog(language: UiLanguage) -> &'static Strings {
         UiLanguage::Korean => &ko::STRINGS,
         UiLanguage::Persian => &fa::STRINGS,
         UiLanguage::Turkish => &tr::STRINGS,
+        UiLanguage::Vietnamese => &en::STRINGS,
     }
 }
 
