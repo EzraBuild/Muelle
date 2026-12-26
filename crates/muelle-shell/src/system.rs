@@ -863,6 +863,28 @@ pub fn clock_text() -> String {
     let (date, time) = now_text(w!("ddd d MMM"));
     format!("{date}  {time}")
 }
+```[cite: 31]
+
+Chủ tịch bôi đen xóa đoạn trên và dán đè đoạn này vào:
+
+```rust
+/// Current date and time in Vietnamese format, e.g. "CN, 27/12/2026  00:01 AM" or "Thứ 2, 28/12/2026  08:30 AM".
+#[must_use]
+pub fn clock_text() -> String {
+    let (weekday_en, _) = now_text_locale(w!("en-US"), w!("ddd"));
+    let weekday_vi = match weekday_en.trim() {
+        "Sun" => "Chủ nhật",
+        "Mon" => "Thứ 2",
+        "Tue" => "Thứ 3",
+        "Wed" => "Thứ 4",
+        "Thu" => "Thứ 5",
+        "Fri" => "Thứ 6",
+        "Sat" => "Thứ 7",
+        other => other,
+    };
+    let (date, time) = now_text_locale(w!("vi-VN"), w!("dd/MM/yyyy"));
+    format!("{weekday_vi}, {date}  {time}")
+}
 
 /// What the Dock's clock shows, in the user's regional format.
 pub struct ClockLines {
@@ -964,6 +986,31 @@ fn now_text(picture: windows::core::PCWSTR) -> (String, String) {
         (
             GetDateFormatEx(
                 None,
+                Default::default(),
+                None,
+                picture,
+                Some(&mut date),
+                None,
+            ),
+            GetTimeFormatEx(None, TIME_NOSECONDS, None, None, Some(&mut time)),
+        )
+    };
+    let text =
+        |buffer: &[u16], len: i32| String::from_utf16_lossy(&buffer[..(len - 1).max(0) as usize]);
+    (text(&date, date_len), text(&time, time_len))
+}
+
+/// The date in a specific locale and picture, and the time without seconds, now.
+fn now_text_locale(locale: windows::core::PCWSTR, picture: windows::core::PCWSTR) -> (String, String) {
+    use windows::Win32::Globalization::{GetDateFormatEx, GetTimeFormatEx, TIME_NOSECONDS};
+    let mut date = [0u16; 64];
+    let mut time = [0u16; 32];
+    // SAFETY: The buffers live for the calls, which return the length written
+    // including the terminator (0 on failure).
+    let (date_len, time_len) = unsafe {
+        (
+            GetDateFormatEx(
+                locale,
                 Default::default(),
                 None,
                 picture,
