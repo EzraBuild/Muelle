@@ -857,12 +857,12 @@ pub fn battery() -> Option<Battery> {
         })
 }
 
-/// Current date and time in Vietnamese format, e.g. "CN, 27/12/2026  00:01 AM" or "Thứ 2, 28/12/2026  08:30 AM".
+/// Current date and time in Vietnamese format, e.g. "Chủ nhật, 27/12/2026  00:01 AM" or "Thứ 2, 28/12/2026  08:30 AM".
 #[must_use]
 pub fn clock_text() -> String {
     let (weekday_en, _) = now_text_locale(w!("en-US"), w!("ddd"));
     let weekday_vi = match weekday_en.trim() {
-        "Sun" => "CN",
+        "Sun" => "Chủ nhật",
         "Mon" => "Thứ 2",
         "Tue" => "Thứ 3",
         "Wed" => "Thứ 4",
