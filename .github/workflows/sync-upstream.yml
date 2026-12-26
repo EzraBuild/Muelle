@@ -1,0 +1,29 @@
+name: Sync Fork with Upstream
+
+on:
+  schedule:
+    # Tự chạy mỗi ngày lúc 00:00 UTC (7h sáng giờ Việt Nam)
+    - cron: "0 0 * * *"
+  workflow_dispatch: # Cho phép bấm chạy tay bất cứ lúc nào
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Sync from crafter-station/Muelle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/crafter-station/Muelle.git
+          git fetch upstream main
+          git merge --ff-only upstream/main
+          git push origin main
