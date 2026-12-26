@@ -114,6 +114,7 @@ fn of(language: Language) -> Texts {
         Language::Pt => ("Foco", "Pausa", "{} min", "Encerrar"),
         Language::Ru => ("Концентрация", "Перерыв", "{} мин", "Завершить"),
         Language::Tr => ("Odaklanma", "Mola", "{} dk", "Bitir"),
+        Language::Vi => ("Tập trung", "Nghỉ", "{} phút", "Kết thúc"),
         Language::Zh => ("专注", "休息", "{} 分钟", "结束"),
         Language::ZhTw => ("專注", "休息", "{} 分鐘", "結束"),
         Language::En | Language::Auto => ("Focus", "Break", "{} min", "End"),
@@ -167,7 +168,7 @@ mod tests {
     fn every_language_says_how_many_minutes() {
         use Language::*;
         for language in [
-            Es, En, Fr, De, Zh, ZhTw, Hi, Ar, Bn, Pt, Ru, Ko, Fa, Tr, Auto,
+            Es, En, Fr, De, Zh, ZhTw, Hi, Ar, Bn, Pt, Ru, Ko, Fa, Tr, Vi, Auto,
         ] {
             let texts = of(language);
             assert!(texts.minutes.contains("{}"), "{language:?}");
