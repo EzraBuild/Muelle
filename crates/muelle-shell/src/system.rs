@@ -885,11 +885,22 @@ pub struct ClockLines {
     pub date: String,
 }
 
-/// The time and the date as `picture` lays it out (see `GetDateFormatEx`).
+/// The time and the date in Vietnamese format for the Dock's clock.
 #[must_use]
-pub fn clock_lines(picture: windows::core::PCWSTR) -> ClockLines {
+pub fn clock_lines(_picture: windows::core::PCWSTR) -> ClockLines {
     use windows::Win32::Globalization::{GetTimeFormatEx, TIME_NOSECONDS, TIME_NOTIMEMARKER};
-    let (date, full) = now_text(picture);
+    let (weekday_en, _) = now_text_locale(w!("en-US"), w!("ddd"));
+    let weekday_vi = match weekday_en.trim() {
+        "Sun" => "Chủ nhật",
+        "Mon" => "Thứ 2",
+        "Tue" => "Thứ 3",
+        "Wed" => "Thứ 4",
+        "Thu" => "Thứ 5",
+        "Fri" => "Thứ 6",
+        "Sat" => "Thứ 7",
+        other => other,
+    };
+    let (date, full) = now_text_locale(w!("vi-VN"), w!("dd/MM"));
     let mut bare = [0u16; 32];
     // SAFETY: The buffer lives for the call, which returns the length written
     // including the terminator (0 on failure).
@@ -910,14 +921,10 @@ pub fn clock_lines(picture: windows::core::PCWSTR) -> ClockLines {
     } else {
         full.replacen(&time, "", 1).trim().to_owned()
     };
-    let mut letters = date.chars();
-    let date = letters.next().map_or_else(String::new, |first| {
-        first.to_uppercase().chain(letters).collect()
-    });
     ClockLines {
         time: if time.is_empty() { full } else { time },
         marker,
-        date,
+        date: format!("{weekday_vi}, {date}"),
     }
 }
 
