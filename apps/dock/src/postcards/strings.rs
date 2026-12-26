@@ -19,6 +19,7 @@ mod ru;
 mod tr;
 mod zh;
 mod zh_tw;
+mod vi;
 
 pub struct Texts {
     /// The place and the message of each scene, in `Scene`'s order.
