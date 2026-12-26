@@ -85,7 +85,7 @@ pub fn character(character: MascotCharacter) -> usize {
 }
 
 #[cfg(test)]
-pub const LANGUAGES: [Language; 14] = [
+pub const LANGUAGES: [Language; 15] = [
     Language::En,
     Language::Ar,
     Language::Bn,
@@ -100,6 +100,7 @@ pub const LANGUAGES: [Language; 14] = [
     Language::Tr,
     Language::Zh,
     Language::ZhTw,
+    Language::Vi,
 ];
 
 #[cfg(test)]
