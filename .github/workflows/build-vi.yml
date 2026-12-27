@@ -42,7 +42,19 @@ jobs:
             git add apps/settings/src/i18n/vi.json
             git diff --cached --quiet || (git commit -m "chore(i18n): auto-translate missing vi.json keys" && git push origin vi)
           }
-
+          
+      - name: Auto-translate README to Vietnamese
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if (Test-Path "scripts/auto-translate-readme.mjs") {
+            node scripts/auto-translate-readme.mjs
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.vi.md
+            git diff --cached --quiet || (git commit -m "docs(vi): auto-translate README.vi.md" && git push origin vi)
+          }
+      
       - name: Install settings dependencies
         working-directory: apps/settings
         run: pnpm install --ignore-workspace
