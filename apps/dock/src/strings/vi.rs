@@ -93,6 +93,7 @@ pub(super) const TEXT: Strings = Strings {
     system_force_quit: "Buộc thoát…",
     system_no_apps: "Không có ứng dụng nào đang mở",
     system_sleep: "Ngủ",
+    system_hibernate: "Ngủ đông",
     system_restart: "Khởi động lại…",
     system_shut_down: "Tắt máy…",
     system_lock: "Khóa màn hình",
