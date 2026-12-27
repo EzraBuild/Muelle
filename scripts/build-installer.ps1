@@ -34,7 +34,7 @@ try {
 
     Push-Location (Join-Path $root 'apps/settings')
     try {
-        pnpm tauri build @configs
+        pnpm --ignore-workspace tauri build @configs
         if ($LASTEXITCODE) { throw 'tauri build failed' }
     } finally { Pop-Location }
 
