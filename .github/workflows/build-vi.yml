@@ -1,47 +1,72 @@
-name: Build MuelleVN (Unsigned)
+name: Build & Release MuelleVN (Unsigned)
 
 on:
+  push:
+    branches: [vi]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: windows-latest
-    env:
-      CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
-      CARGO_PROFILE_RELEASE_STRIP: none
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout vi branch
+        uses: actions/checkout@v4
         with:
           ref: vi
+          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: pnpm/action-setup@v4
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          version: 11
+          node-version: 22
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: apps/settings/pnpm-lock.yaml
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
 
-      - uses: Swatinem/rust-cache@v2
+      - name: Auto-translate missing keys in vi.json
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if (Test-Path "scripts/auto-translate-vi.mjs") {
+            node scripts/auto-translate-vi.mjs
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add apps/settings/src/i18n/vi.json
+            git diff --cached --quiet || (git commit -m "chore(i18n): auto-translate missing vi.json keys" && git push origin vi)
+          }
 
       - name: Install settings dependencies
-        working-directory: apps/settings
-        run: pnpm install --frozen-lockfile
+        run: pnpm --dir apps/settings install
 
       - name: Build unsigned installer
+        run: ./scripts/build-installer.ps1
+
+      - name: Get version and prepare release files
+        id: meta
         shell: pwsh
         run: |
-          ./scripts/build-installer.ps1
+          $ver = (Get-Content "apps/settings/src-tauri/tauri.conf.json" | ConvertFrom-Json).version
+          echo "version=v$ver-vi" >> $env:GITHUB_OUTPUT
+          $exe = Get-ChildItem -Path "target/release/bundle/nsis" -Filter "*.exe" | Select-Object -First 1
+          if ($exe) {
+            Copy-Item $exe.FullName -Destination "MuelleVN-Setup.exe" -Force
+            Copy-Item $exe.FullName -Destination "MuelleVN_${ver}_x64-setup.exe" -Force
+          }
 
-      - name: Upload installer artifact
-        uses: actions/upload-artifact@v7
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: MuelleVN-setup
-          path: target/release/bundle/nsis/*-setup.exe
-          if-no-files-found: error
-          retention-days: 14
+          tag_name: ${{ steps.meta.outputs.version }}
+          name: "MuelleVN ${{ steps.meta.outputs.version }}"
+          body: "Bản build Việt hóa tự động từ nhánh vi (không ký số)."
+          files: |
+            MuelleVN-Setup.exe
+            MuelleVN_*_x64-setup.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
