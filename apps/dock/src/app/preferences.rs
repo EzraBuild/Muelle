@@ -241,6 +241,11 @@ impl App {
                 return Ok(());
             }
         }
+        if super::desktop_date::only_date_changed(&self.config, &config) {
+            self.config = config;
+            self.desktop_date_changed();
+            return Ok(());
+        }
         if config.start_icon != self.config.start_icon {
             self.redraw_start();
         }
@@ -259,6 +264,13 @@ impl App {
             strings::set_language(config.language);
             // Labels are drawn text: redraw them in the new language.
             self.assets_for = None;
+        }
+        if config.mascot_design != self.config.mascot_design {
+            // What is out wears the old design; `refresh` brings the new one.
+            crate::mascot::custom::set(config.mascot_design.as_ref());
+            if config.mascot_character == muelle_config::MascotCharacter::Custom {
+                self.suspend_companion();
+            }
         }
         // The dock and the menu bar key their looks on it: `refresh` redraws both.
         crate::appearance::set(config.appearance);
@@ -509,6 +521,8 @@ impl App {
         self.sync_dock_moments();
         self.sync_menu_bar_displays();
         self.apply_edge_settings();
+        self.sync_desktop_icons();
+        self.sync_weather();
     }
 
     /// Copies of the menu bar on the other displays, when chosen; run again

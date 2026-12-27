@@ -38,6 +38,7 @@ pub(super) const TEXT: Strings = Strings {
     sound_input: "Entrée",
     sound_settings: "Paramètres du son…",
     volume_mixer: "Mélangeur de volume…",
+    volume_muted: "Muet",
     edit_quotes: "Modifier les phrases…",
     power_mode: "Mode d'alimentation",
     power_modes: [
@@ -106,6 +107,7 @@ pub(super) const TEXT: Strings = Strings {
     system_force_quit: "Forcer à quitter…",
     system_no_apps: "Aucune application ouverte",
     system_sleep: "Mettre en veille",
+    system_hibernate: "Mettre en veille prolongée",
     system_restart: "Redémarrer…",
     system_shut_down: "Éteindre…",
     system_lock: "Verrouiller l’écran",

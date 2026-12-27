@@ -114,6 +114,8 @@ pub struct Strings {
     pub sound_settings: &'static str,
     /// Windows' volume mixer, where each app's volume is set.
     pub volume_mixer: &'static str,
+    /// Per-app volume mixer muted label.
+    pub volume_muted: &'static str,
     /// The menu of the user's phrases in the bar.
     pub edit_quotes: &'static str,
     /// The battery's menu: Windows' power modes, in `PowerMode::ALL` order.
@@ -133,6 +135,7 @@ pub struct Strings {
     pub system_force_quit: &'static str,
     pub system_no_apps: &'static str,
     pub system_sleep: &'static str,
+    pub system_hibernate: &'static str,
     pub system_restart: &'static str,
     pub system_shut_down: &'static str,
     pub system_lock: &'static str,

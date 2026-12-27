@@ -279,6 +279,7 @@ pub fn run() -> Result<()> {
         muelle_config::migrate_legacy_folder();
         let config = load_config();
         strings::set_language(config.language);
+        crate::mascot::custom::set(config.mascot_design.as_ref());
         crate::appearance::set(config.appearance);
         crate::appearance::set_menu_bar(config.menu_bar_appearance);
         let roster = roster_from(&config);
@@ -309,6 +310,8 @@ pub fn run() -> Result<()> {
             edge_free: false,
             fullscreen: false,
             behind_lock_screen: false,
+            bar_behind_lock_screen: false,
+            desktop_date: None,
             smart_hidden: false,
             peek_until: None,
             moving_since: None,
@@ -370,6 +373,7 @@ pub fn run() -> Result<()> {
             followed_display: None,
             names: HashMap::new(),
             calmed: Vec::new(),
+            ordinary: Vec::new(),
             started: false,
             stage: None,
             backdrop_startup: super::backdrops::StartupRecovery::default(),
@@ -723,7 +727,9 @@ impl App {
     /// menu bar, which talks to Explorer and can wait on it at sign-in.
     pub(super) fn start_menu_bar(&mut self) -> Result<()> {
         let started = Instant::now();
+        self.bar_behind_lock_screen = tracker::foreground_is_lock_screen();
         self.apply_menu_bar_setting();
+        self.sync_desktop_date();
         self.watch_win_key();
         // A dock that ended without exiting may have left Start's window on
         // another display.
@@ -833,9 +839,12 @@ impl App {
         self.refresh()
     }
 
-    /// Forces the primary dock and all display mirrors to re-reserve their
-    /// AppBar strips on the next layout pass.
+    /// Refresh the Dock reservations on the next layout pass. A menu bar
+    /// can skip layout entirely when its appearance hasn't changed.
     pub(super) fn invalidate_appbars(&mut self) {
+        if let Some(bar) = &mut self.menubar {
+            bar.repair_work_areas();
+        }
         if let Some(appbar) = &mut self.appbar {
             appbar.invalidate();
         }

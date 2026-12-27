@@ -44,9 +44,13 @@ const FRAME_HOST_CLASS: &str = "ApplicationFrameWindow";
 const CORE_WINDOW_CLASS: &str = "Windows.UI.Core.CoreWindow";
 
 mod fullscreen;
+mod helper;
 mod hidden;
+mod topmost;
 
+pub use helper::program_id;
 pub use hidden::{has_hidden_main_window, hidden_main_windows};
+pub use topmost::{clear_topmost, is_topmost};
 
 pub use fullscreen::{
     display_is_fullscreen, foreground_is_fullscreen, foreground_is_lock_screen, is_launcher,
@@ -79,7 +83,8 @@ pub fn normalize_id(id: &str) -> String {
 pub struct WindowTracker {
     app_ids: HashMap<isize, String>,
     /// Native dialogs owned by disposable child copies of our own executable
-    /// (such as `--shell-worker` for emptying the Recycle Bin, issue #170).
+    /// (such as `--shell-worker` for emptying the Recycle Bin, issue #170), and
+    /// those of `is_file_picker`.
     ignored_helpers: HashSet<isize>,
     /// Windows that were on screen and that their app hid without closing
     /// them, as WeChat, Discord or Steam do when they go to the notification
@@ -150,7 +155,7 @@ impl WindowTracker {
                             self.app_ids.insert(key, id.clone());
                             id
                         }
-                        ResolvedApp::OwnHelper => {
+                        ResolvedApp::Helper => {
                             self.ignored_helpers.insert(key);
                             return None;
                         }
@@ -781,7 +786,7 @@ fn is_app_window(hwnd: HWND, show_other_workspaces: bool) -> bool {
 
 enum ResolvedApp {
     Id(String),
-    OwnHelper,
+    Helper,
     Pending,
 }
 
@@ -794,6 +799,15 @@ fn own_executable() -> Option<&'static str> {
 
 fn is_own_executable(image: &str, own: Option<&str>) -> bool {
     own.is_some_and(|own| image.eq_ignore_ascii_case(own))
+}
+
+/// Windows' own host of the Open and Save dialogs of other apps: never an app
+/// (issue #360).
+#[must_use]
+pub fn is_file_picker(image: &str) -> bool {
+    image
+        .to_ascii_lowercase()
+        .ends_with(r":\windows\system32\pickerhost.exe")
 }
 
 fn resolve_app_id(hwnd: HWND) -> ResolvedApp {
@@ -829,10 +843,10 @@ fn resolve_app_id(hwnd: HWND) -> ResolvedApp {
         // not spawn a "Muelle" app icon in the Dock.
         if image
             .as_deref()
-            .is_some_and(|path| is_own_executable(path, own_executable()))
+            .is_some_and(|path| is_own_executable(path, own_executable()) || is_file_picker(path))
         {
             let _ = CloseHandle(process);
-            return ResolvedApp::OwnHelper;
+            return ResolvedApp::Helper;
         }
 
         len = buffer.len() as u32;
@@ -848,7 +862,7 @@ fn resolve_app_id(hwnd: HWND) -> ResolvedApp {
                 ResolvedApp::Id(
                     crate::control_panel::window_identity(process, &image)
                         .or_else(|| desktop_window_identity(hwnd, &image))
-                        .unwrap_or_else(|| normalize_id(&image)),
+                        .unwrap_or_else(|| program_id(&image)),
                 )
             } else {
                 ResolvedApp::Pending

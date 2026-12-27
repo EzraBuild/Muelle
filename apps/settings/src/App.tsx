@@ -29,7 +29,10 @@ import {
   USAGE_INNER_SPACING,
   MAX_MAGNIFIED_SIZE,
   type IconProblem,
+  type MascotArt,
   type MenuBarIcon,
+  linkedMascot,
+  readMascot,
   menuIconPreview,
   pickMenuIcon,
   checkUpdate,
@@ -44,6 +47,7 @@ import {
   logError,
   takeSettingsTarget,
   openReleaseNotes,
+  openMascotGallery,
   openRepository,
   diagnostics,
   importSettings,
@@ -56,12 +60,14 @@ import { Card, FeatureTile, FeatureTiles, Row, Segmented, Select, Slider, SubRow
 import {
   AccessoriesTilePreview, DisplaysTilePreview, DockCardIcon, DockCardsPreview, DockDensityPreview, DockIconPreview, DockItemPreview, DockPreview, HidingPreview, HoverPreview,
   IslandPreview, MascotPreview, MenuIconPreview, MonitorTilePreview, MusicTilePreview, MusicVisualizerPreview, NotificationsTilePreview, PlayerStylePreview, SettingIcon,
-  SpeedPreview, ThemePreview, UsageGaugePreview, UsageTilePreview, IconStylePreview, TintSwatches,
+  SpeedPreview, ThemePreview, UsageGaugePreview, UsageTilePreview, WeatherTilePreview, IconStylePreview, TintSwatches,
 } from "./visuals";
+import { DesktopDateSettings } from "./DesktopDateSettings";
 import { type SectionId, SectionIcon } from "./icons";
 import { SearchSection } from "./SearchSection";
 import { UpdateBanner } from "./UpdateBanner";
 import { WallpaperGallery } from "./WallpaperGallery";
+import { MascotMaker } from "./MascotMaker";
 import { DockQuoteRows, QuotesCard } from "./QuotesCard";
 import { WeatherSettings } from "./WeatherSettings";
 import { type Texts, LANGUAGE_OPTIONS, resolveLanguage, textsFor } from "./i18n";
@@ -118,7 +124,20 @@ export function App() {
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const pending = useRef<Partial<Config> | null>(null);
   const pendingMascotPreview = useRef(false);
+  const [makingMascot, setMakingMascot] = useState(false);
+  const [mascotLink, setMascotLink] = useState<string | null>(null);
+  const [ownMascot, setOwnMascot] = useState<MascotArt | null>(null);
+  const mascotDesign = config?.mascotDesign ?? null;
+  useEffect(() => {
+    if (!mascotDesign) return setOwnMascot(null);
+    let current = true;
+    readMascot(JSON.stringify(mascotDesign)).then(({ art }) => { if (current) setOwnMascot(art); }, () => { if (current) setOwnMascot(null); });
+    return () => { current = false; };
+  }, [mascotDesign]);
   const writes = useRef(Promise.resolve(true));
+  const autostartWrites = useRef(Promise.resolve());
+  const autostartConfirmed = useRef(false);
+  const autostartRevision = useRef(0);
   const timer = useRef<number | undefined>(undefined);
   const resetTimer = useRef<number | undefined>(undefined);
 
@@ -184,6 +203,7 @@ export function App() {
       .then(([loaded, starts]) => {
         if (!alive) return;
         setConfig(loaded);
+        autostartConfirmed.current = starts;
         setAutostartState(starts);
         // The only network access in Muelle, and the user can turn it off.
         if (!loaded.checkUpdates) {
@@ -200,7 +220,7 @@ export function App() {
     // bar or the Dock page, at the phrases.
     const openSection = (wanted: string | null) => {
       if (!alive) return;
-      if (wanted === "search" || wanted === "island") setSection(wanted);
+      if (wanted === "search" || wanted === "island" || wanted === "desktop") setSection(wanted);
       if (wanted === "menubar" || wanted === "dock") {
         setSection(wanted);
         setQuotesTarget(true);
@@ -232,6 +252,19 @@ export function App() {
       if (alive) readTarget();
       return () => { };
     });
+    // "Use in Muelle" on the site: it is shown first, and used if they want.
+    const readMascotLink = () => {
+      void linkedMascot().then((link) => {
+        if (!alive || !link) return;
+        setSection("dock");
+        setMakingMascot(true);
+        setMascotLink(link);
+      }).catch(logError("mascot link"));
+    };
+    const mascotLinks = listen("show-mascot", readMascotLink).then((unlisten) => {
+      if (alive) readMascotLink();
+      return unlisten;
+    }).catch(() => () => { });
     let closing = false;
     const close = getCurrentWindow().onCloseRequested(async (event) => {
       if (!alive || closing) {
@@ -241,14 +274,17 @@ export function App() {
       closing = true;
       // A change can be buffered or queued while an earlier write finishes.
       let drained: Promise<boolean>;
+      let autostartDrained: Promise<void>;
       do {
         drained = flushSettings();
-        if (!await drained) {
+        autostartDrained = autostartWrites.current;
+        const [saved] = await Promise.all([drained, autostartDrained]);
+        if (!saved) {
           event.preventDefault();
           closing = false;
           return;
         }
-      } while (pending.current || writes.current !== drained);
+      } while (pending.current || writes.current !== drained || autostartWrites.current !== autostartDrained);
     });
     return () => {
       alive = false;
@@ -258,6 +294,7 @@ export function App() {
       progress.then((unlisten) => unlisten()).catch(() => { });
       shown.then((unlisten) => unlisten()).catch(() => { });
       navigation.then((unlisten) => unlisten()).catch(() => { });
+      mascotLinks.then((unlisten) => unlisten()).catch(() => { });
       close.then((unlisten) => unlisten()).catch(() => { });
     };
   }, [flushSettings]);
@@ -294,11 +331,27 @@ export function App() {
     }
   }, [flushSettings]);
 
+  const showMascotMaker = makingMascot && (Boolean(config?.mascot) || mascotLink !== null);
+
+  /** The user's own mascot opens where it is made, also before there is one. */
+  const chooseMascot = (mascotCharacter: MascotCharacter) => {
+    setMakingMascot(mascotCharacter === "custom");
+    if (mascotCharacter !== "custom" || mascotDesign) update({ mascotCharacter }, true);
+  };
+
   const changeAutostart = useCallback((enabled: boolean) => {
+    const revision = ++autostartRevision.current;
     setAutostartState(enabled);
-    setAutostart(enabled).catch((error) => {
-      setAutostartState(!enabled);
-      setFailed(String(error));
+    autostartWrites.current = autostartWrites.current.then(async () => {
+      try {
+        await setAutostart(enabled);
+        autostartConfirmed.current = enabled;
+      } catch (error) {
+        if (revision === autostartRevision.current) {
+          setAutostartState(autostartConfirmed.current);
+          setFailed(String(error));
+        }
+      }
     });
   }, []);
 
@@ -869,10 +922,23 @@ export function App() {
                       { value: "capybara", label: t.mascotCapybara, preview: <MascotPreview character="capybara" enabled={animations && config.mascot} /> },
                       { value: "mochi", label: t.mascotMochi, preview: <MascotPreview character="mochi" enabled={animations && config.mascot} /> },
                       { value: "girl", label: t.mascotGirl, preview: <MascotPreview character="girl" enabled={animations && config.mascot} /> },
+                      { value: "custom", label: mascotDesign?.name || t.mascotOwn, preview: ownMascot
+                        ? <MascotPreview character="custom" art={ownMascot} enabled={animations && config.mascot} />
+                        : <span className="preview-screen preview-screen-mascot" data-character="custom"><span className="mascot-empty">
+                            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                          </span></span> },
                     ]}
-                    onChange={(mascotCharacter) => update({ mascotCharacter }, true)}
-                    onReselect={(mascotCharacter) => update({ mascotCharacter }, true)}
+                    onChange={chooseMascot}
+                    onReselect={chooseMascot}
                   />
+                  <button type="button" className="push push-web mascot-gallery" onClick={() => void openMascotGallery()}>{t.mascotGallery}<SettingIcon name="external" size={12} /></button>
+                </SubRow>
+                <SubRow label={t.mascotMake} stacked open={showMascotMaker}>
+                  {showMascotMaker ? <MascotMaker t={t} saved={mascotDesign} link={mascotLink} enabled={animations}
+                    onUse={({ design }) => {
+                      setMascotLink(null);
+                      update({ ...(config.mascot ? {} : { mascot: true }), mascotDesign: design, mascotCharacter: "custom" }, true);
+                    }} /> : null}
                 </SubRow>
                 <SubRow label={t.mascotAlwaysVisible} hint={t.mascotAlwaysVisibleHint} open={config.mascot}>
                   <Toggle
@@ -1164,6 +1230,7 @@ export function App() {
                     <FeatureTile key="ai" label={t.aiUsage} hint={t.aiUsageHint} preview={<UsageTilePreview />} checked={config.aiUsage} onChange={(aiUsage) => update({ aiUsage })} />
                     <FeatureTile key="accessories" label={t.accessoryBattery} hint={t.accessoryBatteryHint} preview={<AccessoriesTilePreview />} checked={config.accessoryBattery} onChange={(accessoryBattery) => update({ accessoryBattery })} />
                     <FeatureTile key="monitor" label={t.menuBarSystemMonitor} hint={t.menuBarSystemMonitorHint} preview={<MonitorTilePreview />} checked={config.menuBarSystemMonitor ?? false} onChange={(menuBarSystemMonitor) => update({ menuBarSystemMonitor })} />
+                    <FeatureTile key="weather" label={t.weatherShow} hint={t.weatherHint} preview={<WeatherTilePreview />} checked={config.menuBarWeather ?? false} onChange={(menuBarWeather) => update({ menuBarWeather })} />
                     <FeatureTile key="notifications" label={t.menuBarNotifications} hint={t.menuBarNotificationsHint} preview={<NotificationsTilePreview />} checked={config.menuBarNotifications ?? true} onChange={(menuBarNotifications) => update({ menuBarNotifications })} />
                     <FeatureTile key="displays" label={t.menuBarAllDisplays} hint={t.menuBarAllDisplaysHint} preview={<DisplaysTilePreview />} checked={config.menuBarAllDisplays ?? true} onChange={(menuBarAllDisplays) => update({ menuBarAllDisplays })} />
                   </FeatureTiles>
@@ -1320,6 +1387,8 @@ export function App() {
                 </>
               ) : null}
             </>
+          ) : section === "desktop" ? (
+            <DesktopDateSettings config={config} texts={t} onChange={update} wallpaper={wallpaper} />
           ) : section === "island" ? (
             <>
               <Card title={t.groupBehavior}>
@@ -1681,7 +1750,7 @@ function updateHint(t: Texts, state: UpdateState, version: string): string {
   }
 }
 
-const SECTIONS: readonly SectionId[] = ["appearance", "dock", "windows", "menubar", "island", "search", "system"];
+const SECTIONS: readonly SectionId[] = ["appearance", "dock", "desktop", "windows", "menubar", "island", "search", "system"];
 
 const ICON_PROBLEMS: readonly IconProblem[] = ["format", "size", "square", "dimensions", "save"];
 /** What each refusal says. */
@@ -1759,6 +1828,8 @@ function sectionTitle(t: Texts, section: SectionId): string {
       return t.appearance;
     case "dock":
       return t.dock;
+    case "desktop":
+      return t.desktop;
     case "windows":
       return t.windows;
     case "menubar":
