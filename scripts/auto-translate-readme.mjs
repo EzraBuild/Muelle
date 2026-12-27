@@ -24,7 +24,7 @@ if (sourceText.includes(marker)) {
   process.exit(0);
 }
 
-const model = "gemini-2.5-flash";
+const model = "gemini-3.5-flash-lite";
 const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
 const prompt = `Bạn là biên dịch viên kỹ thuật. Hãy dịch toàn bộ nội dung file README Markdown dưới đây từ tiếng Anh sang tiếng Việt tự nhiên, ngắn gọn, dễ hiểu.
