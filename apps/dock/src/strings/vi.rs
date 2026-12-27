@@ -29,6 +29,7 @@ pub(super) const TEXT: Strings = Strings {
     sound_input: "Đầu vào",
     sound_settings: "Cài đặt âm thanh…",
     volume_mixer: "Bộ trộn âm lượng…",
+    volume_muted: "Đã tắt tiếng",
     edit_quotes: "Chỉnh sửa câu trích dẫn…",
     power_mode: "Chế độ nguồn",
     power_modes: ["Tiết kiệm pin tối đa", "Cân bằng", "Hiệu suất tối đa"],
