@@ -4,7 +4,7 @@ pub(super) mod protocol;
 
 use super::{WorkerJob, worker::Event};
 use anyhow::{Context, Result, ensure};
-use muelle_shell::accessories::{Device, Kind};
+use muelle_shell::accessories::{Device, Kind, Link};
 use protocol::{Model, Reading};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -429,6 +429,9 @@ impl Sources {
                             percent: reading.percent,
                             conflicting: false,
                             active_audio: false,
+                            link: Link::Receiver,
+                            charging: reading.charging,
+                            held: false,
                         },
                     })
                     .collect();
@@ -449,7 +452,7 @@ impl Sources {
         }
         // Receiver slots may sleep. Direct headsets retain a reading only after
         // transport failure, never after an explicit disconnected response.
-        for held in previous {
+        for mut held in previous {
             let grace = if held.slot != 0 {
                 RECEIVER_GRACE
             } else {
@@ -459,6 +462,7 @@ impl Sources {
                 && now.saturating_duration_since(held.seen) < grace
                 && !entry.devices.iter().any(|fresh| fresh.slot == held.slot)
             {
+                held.device.held = true;
                 entry.devices.push(held);
             }
         }
@@ -498,6 +502,7 @@ mod tests {
             slot: 1,
             kind: Kind::Mouse,
             percent: Some(90),
+            charging: None,
         };
         assert_eq!(
             decode_response(&encode(Ok(vec![reading.clone()]))?, &paths)?,
@@ -535,6 +540,7 @@ mod tests {
             slot: 0,
             kind: Kind::Headset,
             percent: Some(65),
+            charging: None,
         };
         assert!(sources.complete(done(Ok(vec![reading.clone()]))).is_none());
         let first = sources.complete(done(Err(anyhow::anyhow!("read timed out"))));
@@ -590,6 +596,7 @@ mod tests {
                 slot: 1,
                 kind: Kind::Mouse,
                 percent: Some(90),
+                charging: None,
             }]),
         });
         assert!(sources.in_flight.is_none());
@@ -612,6 +619,7 @@ mod tests {
                 slot: 1,
                 kind: Kind::Mouse,
                 percent: Some(90),
+                charging: None,
             }]),
         });
         let next = sources.deadline();
@@ -673,6 +681,7 @@ mod tests {
                 slot: 1,
                 kind: Kind::Mouse,
                 percent: Some(90),
+                charging: None,
             }]),
         });
         assert_eq!(sources.devices().count(), 0);
@@ -684,6 +693,7 @@ mod tests {
                 slot: 1,
                 kind: Kind::Mouse,
                 percent: Some(90),
+                charging: None,
             }]),
         });
         assert_eq!(sources.devices().count(), 1);
@@ -713,6 +723,7 @@ mod tests {
                 slot: 0,
                 kind: Kind::Headset,
                 percent: Some(0),
+                charging: None,
             }]),
         });
         let next = sources.deadline();
@@ -744,16 +755,20 @@ mod tests {
             slot: 1,
             kind: Kind::Mouse,
             percent: Some(90),
+            charging: None,
         };
         let done = |result| Completed {
             path: key.clone(),
             generation,
             result,
         };
+        let held = |sources: &Sources| sources.devices().next().map(|d| d.held);
         sources.complete(done(Ok(vec![mouse.clone()])));
+        assert_eq!(held(&sources), Some(false));
         // Asleep: the receiver answers, the mouse does not.
         sources.complete(done(Ok(Vec::new())));
         assert_eq!(sources.devices().next().and_then(|d| d.percent), Some(90));
+        assert_eq!(held(&sources), Some(true));
         // A failed query does not drop it either.
         sources.complete(done(Err(anyhow::anyhow!("timeout"))));
         assert_eq!(sources.devices().count(), 1);
@@ -764,6 +779,7 @@ mod tests {
         }])));
         assert_eq!(sources.devices().count(), 1);
         assert_eq!(sources.devices().next().and_then(|d| d.percent), Some(85));
+        assert_eq!(held(&sources), Some(false));
         // Past the grace period it is gone.
         if let Some(entry) = sources.entries.get_mut(&key) {
             for held in &mut entry.devices {
@@ -822,6 +838,7 @@ mod tests {
                 slot: 1,
                 kind: Kind::Mouse,
                 percent: Some(50),
+                charging: None,
             }]),
         });
         assert_eq!(sources.devices().count(), 0);
@@ -848,6 +865,7 @@ mod tests {
             slot: 1,
             kind: Kind::Mouse,
             percent: Some(82),
+            charging: None,
         };
         assert_eq!(
             decode_response(
@@ -904,6 +922,7 @@ mod tests {
             slot: 1,
             kind: Kind::Keyboard,
             percent: Some(73),
+            charging: None,
         };
         assert_eq!(
             decode_response(
@@ -919,6 +938,7 @@ mod tests {
             slot: 0,
             kind: Kind::Headset,
             percent: Some(50),
+            charging: None,
         };
         assert_eq!(
             decode_response(
@@ -933,6 +953,7 @@ mod tests {
                     slot: 1,
                     kind: Kind::Headset,
                     percent: Some(50),
+                    charging: None,
                 }]))?,
                 &[g535_path.into()]
             )
@@ -959,6 +980,7 @@ mod tests {
             slot: 1,
             kind: Kind::Mouse,
             percent: Some(100),
+            charging: None,
         };
         assert_eq!(
             decode_response(

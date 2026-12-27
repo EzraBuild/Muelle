@@ -175,6 +175,8 @@
   "menuBarMusicFolderReset": "استخدام الافتراضي",
   "accessoryBattery": "بطارية الملحقات",
   "accessoryBatteryHint": "يعرض شحن الماوس وسماعات الرأس المتوافقة.",
+  "accessoryCapsules": "عرض الملحقات ككبسولات",
+  "accessoryCapsulesHint": "كبسولة لكل جهاز مع شريط لمستوى الشحن.",
   "menuBarSystemMonitor": "مراقب النظام",
   "menuBarSystemMonitorHint": "المعالج والذاكرة وسرعة الشبكة. انقر لفتح إدارة المهام.",
   "menuBarNotifications": "زر الإشعارات",

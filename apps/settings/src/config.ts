@@ -242,6 +242,8 @@ export interface Config {
   /** What the clock opens (an app, shortcut or URI); null for the notification center. */
   menuBarClockTarget: string | null;
   accessoryBattery: boolean;
+  /** Accessories in the menu bar as capsules instead of icons and percentages. */
+  menuBarAccessoryCapsules?: boolean;
   weather?: boolean;
   /** A shorter weather card: the degrees and the sky only (issue #198). */
   weatherCompact?: boolean;

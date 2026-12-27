@@ -13,6 +13,7 @@ fn reading(percent: Option<u8>) -> Reading {
         slot: 0,
         kind: Kind::Headset,
         percent,
+        charging: None,
     }
 }
 
@@ -80,7 +81,10 @@ fn alpha(wire: &mut impl Wire) -> Result<Option<Reading>> {
     ensure!(charge[3] <= 2, "unknown Cloud Alpha charge state");
     if charge[3] == 1 {
         // This firmware does not supply a reliable percentage while charging.
-        return Ok(Some(reading(None)));
+        return Ok(Some(Reading {
+            charging: Some(true),
+            ..reading(None)
+        }));
     }
     let battery = alpha_command(wire, 0x0b)?;
     ensure!(battery[3] <= 100, "invalid Cloud Alpha battery level");

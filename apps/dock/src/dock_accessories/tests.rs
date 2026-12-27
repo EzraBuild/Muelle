@@ -7,7 +7,7 @@ use crate::{
 use anyhow::Result;
 use muelle_config::DockWidget;
 use muelle_core::frame::DockEdge;
-use muelle_shell::accessories::{Device, Kind, Snapshot, State};
+use muelle_shell::accessories::{Device, Kind, Link, Snapshot, State};
 use windows::Win32::{
     Foundation::RECT,
     System::WinRT::{
@@ -40,6 +40,9 @@ fn connected(count: usize) -> Snapshot {
                 percent: Some(percent),
                 conflicting: false,
                 active_audio: false,
+                link: Link::Bluetooth,
+                charging: None,
+                held: false,
             })
             .collect(),
         received_at: None,

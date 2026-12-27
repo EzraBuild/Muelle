@@ -1235,6 +1235,13 @@ export function App() {
                     <FeatureTile key="displays" label={t.menuBarAllDisplays} hint={t.menuBarAllDisplaysHint} preview={<DisplaysTilePreview />} checked={config.menuBarAllDisplays ?? true} onChange={(menuBarAllDisplays) => update({ menuBarAllDisplays })} />
                   </FeatureTiles>
                 </SubRow>
+                <SubRow label={t.accessoryCapsules} hint={t.accessoryCapsulesHint} open={config.menuBar && config.accessoryBattery}>
+                  <Toggle
+                    label={t.accessoryCapsules}
+                    checked={config.menuBarAccessoryCapsules ?? false}
+                    onChange={(menuBarAccessoryCapsules) => update({ menuBarAccessoryCapsules })}
+                  />
+                </SubRow>
                 <SubRow label={t.menuBarDimInactive} hint={t.menuBarDimInactiveHint} open={config.menuBar && (config.menuBarAllDisplays ?? true)}>
                   <Toggle
                     label={t.menuBarDimInactive}

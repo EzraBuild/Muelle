@@ -175,6 +175,8 @@
   "menuBarMusicFolderReset": "ডিফল্ট ব্যবহার করুন",
   "accessoryBattery": "আনুষঙ্গিক ডিভাইসের ব্যাটারি",
   "accessoryBatteryHint": "সমর্থিত মাউস ও হেডসেটের চার্জ দেখায়।",
+  "accessoryCapsules": "ডিভাইসগুলো ক্যাপসুলে দেখান",
+  "accessoryCapsulesHint": "প্রতিটি ডিভাইসের জন্য চার্জের বারসহ একটি ক্যাপসুল।",
   "menuBarSystemMonitor": "সিস্টেম মনিটর",
   "menuBarSystemMonitorHint": "CPU, মেমরি ও নেটওয়ার্কের গতি। ক্লিকে টাস্ক ম্যানেজার খোলে।",
   "menuBarNotifications": "বিজ্ঞপ্তি বোতাম",

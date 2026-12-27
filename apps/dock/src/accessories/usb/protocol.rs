@@ -372,6 +372,7 @@ pub struct Reading {
     pub slot: u8,
     pub kind: Kind,
     pub percent: Option<u8>,
+    pub charging: Option<bool>,
 }
 
 pub trait Wire {
@@ -436,29 +437,35 @@ pub fn logitech(wire: &mut impl Wire, slot: u8, nonce: u8) -> Result<Option<Read
         8 => Kind::Headset,
         _ => return Ok(None),
     };
+    let (percent, charging) = logitech_battery(wire, slot)?;
     Ok(Some(Reading {
         slot,
         kind,
-        percent: logitech_percent(wire, slot)?,
+        percent,
+        charging,
     }))
 }
 
-fn logitech_percent(wire: &mut impl Wire, slot: u8) -> Result<Option<u8>> {
+/// The percentage and whether it is charging.
+fn logitech_battery(wire: &mut impl Wire, slot: u8) -> Result<(Option<u8>, Option<bool>)> {
     let battery = feature(wire, slot, 0x1004)?;
-    let mut percent = if battery != 0 {
+    if battery != 0 {
         let capabilities = hidpp_call(wire, slot, battery, 0, &[])?;
         let status = hidpp_call(wire, slot, battery, 1, &[])?;
-        unified_percent(&capabilities, &status)
-    } else {
-        None
-    };
-    if percent.is_none() {
-        let battery = feature(wire, slot, 0x1000)?;
-        if battery != 0 {
-            percent = battery_status_percent(&hidpp_call(wire, slot, battery, 0, &[])?);
+        if let Some(percent) = unified_percent(&capabilities, &status) {
+            // 0 discharging, 1 charging, 2 charging slowly, 3 full.
+            return Ok((Some(percent), Some(matches!(status[2], 1 | 2))));
         }
     }
-    Ok(percent)
+    let battery = feature(wire, slot, 0x1000)?;
+    if battery != 0 {
+        let status = hidpp_call(wire, slot, battery, 0, &[])?;
+        if let Some(percent) = battery_status_percent(&status) {
+            // 0 discharging, 1 charging, 2 almost full, 3 full, 4 charging slowly.
+            return Ok((Some(percent), Some(matches!(status[2], 1 | 2 | 4))));
+        }
+    }
+    Ok((None, None))
 }
 
 /// G535 (046D:0AC4) Li-Ion discharge calibration (millivolts -> percent),
@@ -507,7 +514,7 @@ pub fn voltage_percent(mv: u16, curve: &[(u16, u8)]) -> Option<u8> {
 pub fn logitech_headset(wire: &mut impl Wire, nonce: u8, product: u16) -> Result<Option<Reading>> {
     let ping = hidpp_call(wire, 0xff, 0, 1, &[0, 0, nonce])?;
     ensure!(ping[0] >= 2 && ping[2] == nonce, "invalid headset ping");
-    let mut percent = logitech_percent(wire, 0xff)?;
+    let (mut percent, mut charging) = logitech_battery(wire, 0xff)?;
     if percent.is_none() {
         let adc = feature(wire, 0xff, 0x1f20)?;
         if adc == 0 {
@@ -518,6 +525,8 @@ pub fn logitech_headset(wire: &mut impl Wire, nonce: u8, product: u16) -> Result
         if !(2500..=5000).contains(&voltage) || !matches!(status[2], 1 | 3 | 7 | 15) {
             return Ok(None);
         }
+        // Bit 0: the battery is present; bit 1: it is charging.
+        charging = Some(status[2] & 2 != 0);
         if let Some(curve) = logitech_voltage_curve(product) {
             let Some(calibrated) = voltage_percent(voltage, curve) else {
                 return Ok(None);
@@ -529,6 +538,7 @@ pub fn logitech_headset(wire: &mut impl Wire, nonce: u8, product: u16) -> Result
         slot: 0,
         kind: Kind::Headset,
         percent,
+        charging,
     }))
 }
 
@@ -569,6 +579,7 @@ pub fn nova(model: Model, raw: &[u8]) -> Option<Reading> {
         slot: 0,
         kind: Kind::Headset,
         percent,
+        charging: None,
     })
 }
 
@@ -624,14 +635,19 @@ pub fn compx(wire: &mut impl Wire) -> Result<Option<Reading>> {
         1 => {}
         _ => bail!("unknown Compx link state"),
     }
-    // Byte 6 is the mouse's own percentage (byte 7 flags charging and bytes
-    // 8–9 carry millivolts, both unused here).
+    // Byte 6 is the mouse's own percentage and byte 7 flags charging (bytes
+    // 8–9 carry millivolts, unused here).
     let battery = compx_call(wire, COMPX_BATTERY)?;
     ensure!(battery[6] <= 100, "invalid Compx battery level");
     Ok(Some(Reading {
         slot: 1,
         kind: Kind::Mouse,
         percent: Some(battery[6]),
+        charging: match battery[7] {
+            0 => Some(false),
+            1 => Some(true),
+            _ => None,
+        },
     }))
 }
 
@@ -667,6 +683,7 @@ pub fn compx_split(wire: &mut impl Wire) -> Result<Option<Reading>> {
                 slot: 1,
                 kind: Kind::Mouse,
                 percent: Some(reply[6]),
+                charging: None,
             }))
         }
         other => bail!("unknown Compx split battery status {other:02x}"),
@@ -768,6 +785,7 @@ pub fn razer(wire: &mut impl FeatureWire, product: u16) -> Result<Option<Reading
                         slot: 1,
                         kind: Kind::Mouse,
                         percent: Some(percent),
+                        charging: None,
                     }));
                 }
                 RAZER_STATUS_TIMEOUT => {
@@ -846,6 +864,7 @@ fn parse_yichip_reply(frame: &[u8], default_kind: Kind) -> YichipReply {
         slot: 1,
         kind,
         percent: Some(level),
+        charging: None,
     })
 }
 
@@ -966,7 +985,8 @@ mod tests {
             Some(Reading {
                 slot: 0,
                 kind: Kind::Headset,
-                percent: Some(0)
+                percent: Some(0),
+                charging: Some(false),
             })
         );
         assert!(soc.0.is_empty());
@@ -982,7 +1002,8 @@ mod tests {
             Some(Reading {
                 slot: 0,
                 kind: Kind::Headset,
-                percent: None
+                percent: None,
+                charging: Some(false),
             })
         );
         assert!(adc.0.is_empty());
@@ -997,22 +1018,25 @@ mod tests {
         assert!(profile.accepts_collection(0xff43, 0x0202, 20, 20, 0));
 
         // 3817 mV (0x0EE9) is the 50% calibration knee on G535.
-        let mut mid = Script(std::collections::VecDeque::from([
-            (hidpp_request(0xff, 0, 1, &[0, 0, 7]), vec![4, 0, 7]),
-            (hidpp_request(0xff, 0, 0, &[0x10, 4]), vec![0, 0, 0]),
-            (hidpp_request(0xff, 0, 0, &[0x10, 0]), vec![0, 0, 0]),
-            (hidpp_request(0xff, 0, 0, &[0x1f, 0x20]), vec![5, 0, 0]),
-            (hidpp_request(0xff, 5, 0, &[]), vec![0x0e, 0xe9, 1]),
-        ]));
-        assert_eq!(
-            logitech_headset(&mut mid, 7, 0x0ac4)?,
-            Some(Reading {
-                slot: 0,
-                kind: Kind::Headset,
-                percent: Some(50),
-            })
-        );
-        assert!(mid.0.is_empty());
+        for (flags, charging) in [(1, false), (3, true)] {
+            let mut mid = Script(std::collections::VecDeque::from([
+                (hidpp_request(0xff, 0, 1, &[0, 0, 7]), vec![4, 0, 7]),
+                (hidpp_request(0xff, 0, 0, &[0x10, 4]), vec![0, 0, 0]),
+                (hidpp_request(0xff, 0, 0, &[0x10, 0]), vec![0, 0, 0]),
+                (hidpp_request(0xff, 0, 0, &[0x1f, 0x20]), vec![5, 0, 0]),
+                (hidpp_request(0xff, 5, 0, &[]), vec![0x0e, 0xe9, flags]),
+            ]));
+            assert_eq!(
+                logitech_headset(&mut mid, 7, 0x0ac4)?,
+                Some(Reading {
+                    slot: 0,
+                    kind: Kind::Headset,
+                    percent: Some(50),
+                    charging: Some(charging),
+                })
+            );
+            assert!(mid.0.is_empty());
+        }
 
         // Below 3310 mV means the headset is offline, not 0%.
         let mut offline = Script(std::collections::VecDeque::from([
@@ -1048,9 +1072,37 @@ mod tests {
                 slot: 1,
                 kind: Kind::Mouse,
                 percent: Some(90),
+                charging: Some(false),
             })
         );
         assert!(wire.0.is_empty());
+        Ok(())
+    }
+
+    #[test]
+    fn logitech_tells_whether_it_charges_in_each_battery_feature() -> Result<()> {
+        for (state, charging) in [(0, false), (1, true), (2, true), (3, false)] {
+            let mut unified = Script(std::collections::VecDeque::from([
+                (hidpp_request(1, 0, 0, &[0x10, 4]), vec![5, 0, 0]),
+                (hidpp_request(1, 5, 0, &[]), vec![15, 2]),
+                (hidpp_request(1, 5, 1, &[]), vec![60, 4, state, 0]),
+            ]));
+            assert_eq!(
+                logitech_battery(&mut unified, 1)?,
+                (Some(60), Some(charging))
+            );
+            assert!(unified.0.is_empty());
+        }
+        // The older feature, whose states differ.
+        for (state, charging) in [(0, false), (1, true), (2, true), (3, false), (4, true)] {
+            let mut older = Script(std::collections::VecDeque::from([
+                (hidpp_request(1, 0, 0, &[0x10, 4]), vec![0, 0, 0]),
+                (hidpp_request(1, 0, 0, &[0x10, 0]), vec![5, 0, 0]),
+                (hidpp_request(1, 5, 0, &[]), vec![90, 50, state]),
+            ]));
+            assert_eq!(logitech_battery(&mut older, 1)?, (Some(90), Some(charging)));
+            assert!(older.0.is_empty());
+        }
         Ok(())
     }
 
@@ -1141,7 +1193,8 @@ mod tests {
             Some(Reading {
                 slot: 1,
                 kind: Kind::Mouse,
-                percent: Some(0)
+                percent: Some(0),
+                charging: Some(false),
             })
         );
         assert!(wire.0.is_empty());
@@ -1235,9 +1288,17 @@ mod tests {
 
     #[test]
     fn compx_reads_the_mouse_percentage_only_while_it_is_linked() -> Result<()> {
-        for (battery, percent) in [
-            ("08-04-00-00-00-02-23-00-0E-93-00-00-00-00-00-00-83", 35),
-            ("08-04-00-00-00-02-5F-01-0F-EF-00-00-00-00-00-00-E9", 95),
+        for (battery, percent, charging) in [
+            (
+                "08-04-00-00-00-02-23-00-0E-93-00-00-00-00-00-00-83",
+                35,
+                false,
+            ),
+            (
+                "08-04-00-00-00-02-5F-01-0F-EF-00-00-00-00-00-00-E9",
+                95,
+                true,
+            ),
         ] {
             let mut wire = Compx(std::collections::VecDeque::from([
                 (3, frame(ONLINE)),
@@ -1249,6 +1310,7 @@ mod tests {
                     slot: 1,
                     kind: Kind::Mouse,
                     percent: Some(percent),
+                    charging: Some(charging),
                 })
             );
             assert!(wire.0.is_empty());
@@ -1312,6 +1374,7 @@ mod tests {
                 slot: 1,
                 kind: Kind::Mouse,
                 percent: Some(100),
+                charging: None,
             })
         );
         assert!(wire.0.is_empty());
@@ -1326,6 +1389,7 @@ mod tests {
                 slot: 1,
                 kind: Kind::Mouse,
                 percent: Some(60),
+                charging: None,
             })
         );
 
@@ -1416,6 +1480,7 @@ mod tests {
                 slot: 1,
                 kind: Kind::Mouse,
                 percent: Some(80),
+                charging: None,
             })
         );
         assert_eq!(wire.sent.len(), 2);
@@ -1472,6 +1537,7 @@ mod tests {
                 slot: 1,
                 kind: Kind::Keyboard,
                 percent: Some(73),
+                charging: None,
             })
         );
         assert_eq!(wire.sent.len(), 2);

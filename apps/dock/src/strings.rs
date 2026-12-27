@@ -45,6 +45,9 @@ pub struct Strings {
     pub task_manager: &'static str,
     pub windows_settings: &'static str,
     pub accessories_title: &'static str,
+    pub accessory_receiver: &'static str,
+    pub accessory_charging: &'static str,
+    pub accessory_held: &'static str,
     pub usage_title: &'static str,
     /// The five-hour and seven-day limits, short, on the Dock's usage card.
     pub usage_session: &'static str,

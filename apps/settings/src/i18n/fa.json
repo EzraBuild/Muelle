@@ -175,6 +175,8 @@
   "menuBarMusicFolderReset": "استفاده از پیش‌فرض",
   "accessoryBattery": "باتری لوازم جانبی",
   "accessoryBatteryHint": "میزان شارژ ماوس‌ها و هدست‌های پشتیبانی‌شده را نشان می‌دهد.",
+  "accessoryCapsules": "نمایش لوازم جانبی به‌صورت کپسول",
+  "accessoryCapsulesHint": "برای هر دستگاه یک کپسول با نوار میزان شارژ.",
   "menuBarSystemMonitor": "پایشگر سیستم",
   "menuBarSystemMonitorHint": "پردازنده، حافظه و سرعت شبکه. برای باز کردن Task Manager کلیک کنید.",
   "menuBarNotifications": "دکمهٔ اعلان‌ها",

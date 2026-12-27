@@ -12,6 +12,9 @@ mod network_glyph {
 
 const BATTERY_CRITICAL_PERCENT: u8 = 6;
 
+/// An accessory's level bar is red from here down, as in the Dock's card.
+const ACCESSORY_LOW_PERCENT: u8 = 20;
+
 const BATTERY_CHARGING_COLOR: D2D1_COLOR_F = rgb(0.20, 0.78, 0.35, 1.0);
 
 const BATTERY_CRITICAL_COLOR: D2D1_COLOR_F = rgb(1.0, 0.27, 0.23, 1.0);
@@ -451,6 +454,57 @@ impl Gfx {
     /// Battery outline filled to `percent`, matching Windows 11 status colors:
     /// green while charging, red when critically low (<= 6%), orange on energy
     /// saver, and the bar ink otherwise.
+    /// An accessory's level as a plain bar.
+    pub fn level_bar_brush(
+        &self,
+        percent: u8,
+        charging: bool,
+        scale: f32,
+        ink: Ink,
+    ) -> Result<LabelBrush> {
+        let (width, height) = ((24.0 * scale).round(), (5.0 * scale).round());
+        let brush = self.draw(width as u32, height as u32, |dc| {
+            let bar = |right: f32| D2D1_ROUNDED_RECT {
+                rect: D2D_RECT_F {
+                    left: 0.0,
+                    top: 0.0,
+                    right,
+                    bottom: height,
+                },
+                radiusX: height / 2.0,
+                radiusY: height / 2.0,
+            };
+            // SAFETY: The brushes live for the drawing calls.
+            unsafe {
+                let empty = D2D1_COLOR_F {
+                    a: 0.22,
+                    ..ink.color()
+                };
+                let track = dc.CreateSolidColorBrush(&empty, None)?;
+                dc.FillRoundedRectangle(&bar(width), &track);
+                if percent > 0 {
+                    let color = if charging {
+                        BATTERY_CHARGING_COLOR
+                    } else if percent <= ACCESSORY_LOW_PERCENT {
+                        BATTERY_CRITICAL_COLOR
+                    } else {
+                        ink.color()
+                    };
+                    let fill = dc.CreateSolidColorBrush(&color, None)?;
+                    // Never narrower than its round ends.
+                    let level = (width * f32::from(percent.min(100)) / 100.0).max(height);
+                    dc.FillRoundedRectangle(&bar(level), &fill);
+                }
+            }
+            Ok(())
+        })?;
+        Ok(LabelBrush {
+            brush,
+            width,
+            height,
+        })
+    }
+
     pub fn battery_brush(
         &self,
         percent: u8,

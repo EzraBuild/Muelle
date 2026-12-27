@@ -27,7 +27,7 @@ use super::{
     Action, CIRCLE_GAP, CIRCLE_LINE, HEIGHT, HIT_SLOP, ICON_DIP, ICON_MARGIN, ICON_PRESSED_INSET,
     ISLAND_EXPANDED_WIDTH, ITEM_GAP, Island, IslandAction, IslandHit, Look, MONITOR_COLUMN_GAP,
     MONITOR_FONT, MONITOR_TUCK, MenuBar, PANEL_GAP, PANEL_RADIUS, PANEL_SHADOW_MARGIN,
-    PLAYER_CARD_WIDTH, SIDE_MARGIN, SQUARES_GAP, Span, animate_scale,
+    PLAYER_CARD_WIDTH, SIDE_MARGIN, SQUARES_GAP, Span, accessory_panel, animate_scale,
     controls::volume_popover_layout,
     glyph, icon_side, icon_time,
     island::{
@@ -427,21 +427,37 @@ impl MenuBar {
             ));
         }
         let mut accessory_labels = Vec::new();
-        for device in look.accessories.into_iter().flatten().rev() {
-            let value = device
-                .percent
-                .map_or_else(|| "—".to_owned(), |percent| format!("{percent}%"));
-            accessory_labels.push((items.len(), gfx.text_brush(&value, size, false, ink)?));
-            let icon = match device.kind {
-                AccessoryKind::Mouse => glyph::MOUSE,
-                AccessoryKind::Keyboard => glyph::KEYBOARD,
-                AccessoryKind::Headset => glyph::HEADSET,
-            };
-            let item = match device.kind {
-                AccessoryKind::Headset => tall(icon)?,
-                AccessoryKind::Mouse | AccessoryKind::Keyboard => symbol(&[(icon, 1.0)])?,
-            };
-            items.push((item, Action::AccessoryIndicator));
+        let mut held_items = Vec::new();
+        let accessory_icon = |kind| match kind {
+            AccessoryKind::Headset => tall(accessory_panel::icon(kind)),
+            AccessoryKind::Mouse | AccessoryKind::Keyboard => {
+                symbol(&[(accessory_panel::icon(kind), 1.0)])
+            }
+        };
+        let capsules = look.widgets.accessory_capsules;
+        if capsules {
+            let shown = look
+                .accessory_rows
+                .iter()
+                .take(accessory_panel::MAX_CAPSULES);
+            for row in shown.rev() {
+                let level = match row.percent {
+                    Some(percent) => gfx.level_bar_brush(percent, row.is_charging(), size, ink)?,
+                    None => gfx.text_brush("—", size, false, ink)?,
+                };
+                accessory_labels.push((items.len(), level));
+                held_items.extend(row.held.then_some(items.len()));
+                items.push((accessory_icon(row.kind)?, Action::Accessories));
+            }
+        } else {
+            for device in look.accessories.into_iter().flatten().rev() {
+                let value = device
+                    .percent
+                    .map_or_else(|| "—".to_owned(), |percent| format!("{percent}%"));
+                accessory_labels.push((items.len(), gfx.text_brush(&value, size, false, ink)?));
+                held_items.extend(device.held.then_some(items.len()));
+                items.push((accessory_icon(device.kind)?, Action::Accessories));
+            }
         }
         if let Some(language) = &look.input {
             items.push((gfx.input_brush(language, size, ink)?, Action::InputLanguage));
@@ -484,28 +500,61 @@ impl MenuBar {
             ));
         }
         let mut speaker = None;
+        let mut accessories: Option<(f32, f32)> = None;
         for (index, (item, action)) in items.iter().enumerate() {
             let zone_right = right;
-            if let Some((_, label)) = battery_label
+            let label = battery_label
                 .iter()
                 .chain(accessory_labels.iter())
                 .chain(weather_label.iter())
                 .find(|(item_index, _)| *item_index == index)
+                .map(|(_, label)| label);
+            let label_gap = (6.0 * size).round();
+            let mut padding = 0.0;
+            if capsules
+                && *action == Action::Accessories
+                && let Some(label) = label
             {
+                padding = (8.0 * size).round();
+                let across = item.width + label_gap + label.width + 2.0 * padding;
+                let tall = (22.0 * size).round().min(height);
+                add_rounded_box(
+                    c,
+                    &layers,
+                    right - across,
+                    ((height - tall) / 2.0).round(),
+                    across,
+                    tall,
+                    tall / 2.0,
+                    capsule_fill(look.light),
+                    None,
+                )?;
+                right -= padding;
+            }
+            if let Some(label) = label {
                 right -= label.width;
-                place(&layers, label, right, 0.0)?;
-                right -= (6.0 * size).round();
+                let visual = place(&layers, label, right, 0.0)?;
+                if held_items.contains(&index) {
+                    visual.SetOpacity(accessory_panel::HELD_OPACITY)?;
+                }
+                right -= label_gap;
             }
             let left = right - item.width;
-            place(&layers, item, left, 0.0)?;
+            let visual = place(&layers, item, left, 0.0)?;
+            if held_items.contains(&index) {
+                visual.SetOpacity(accessory_panel::HELD_OPACITY)?;
+            }
             if *action == Action::Sound {
                 speaker = Some((left, left + item.width));
             }
-            // The battery icon and its percentage form one control.
-            // Accessory readings are passive status indicators, not controls.
-            if *action != Action::AccessoryIndicator {
-                self.zones.push((left - reach, zone_right + reach, *action));
+            let left = left - padding;
+            // All the accessory icons share one card.
+            if *action == Action::Accessories {
+                let end = accessories.map_or(zone_right, |(_, end)| end);
+                accessories = Some((left, end));
             }
+            // An icon and its percentage form one control.
+            self.zones.push((left - reach, zone_right + reach, *action));
             right = left - gap;
         }
 
@@ -614,10 +663,16 @@ impl MenuBar {
         // The icon the open panel hangs from, if it is one of the icons'.
         let icon_zone = match look.panel {
             Some(Island::Volume) => speaker.filter(|_| look.status.volume.is_some()),
+            Some(Island::Accessories) => accessories,
             _ => None,
         };
         self.icon_row_span = Span::default();
-        if let Some((left, right)) = icon_zone {
+        if look.panel == Some(Island::Accessories)
+            && let Some((left, right)) = icon_zone
+        {
+            let icons = Span { left, right };
+            self.draw_accessory_card(gfx, look, &layers, icons, width, height)?;
+        } else if let Some((left, right)) = icon_zone {
             let center = (left + right) / 2.0;
             let layout = volume_mixer::vertical_volume_layout(
                 center,
@@ -745,7 +800,7 @@ impl MenuBar {
                 right: bounding_span.right.max(right),
             };
         }
-        // While the slider is open, a click on the speaker reaches the bar
+        // While an icon's panel is open, a click on the icon reaches the bar
         // (to close it) instead of dismissing it first from the hook.
         let (speaker_left, speaker_right) = icon_zone.unwrap_or_default();
         if let Some(drag) = self.volume_drag {
@@ -1120,7 +1175,7 @@ impl MenuBar {
                         }
                     }
                 }
-                Island::Volume | Island::Notice | Island::Shelf => {}
+                Island::Volume | Island::Notice | Island::Shelf | Island::Accessories => {}
                 Island::Usage => {
                     let anchors = match style {
                         _ if groups.is_some() => draw_groups(
@@ -1155,7 +1210,9 @@ impl MenuBar {
             let (left, right) = match kind {
                 Island::Music => (span.left, divider.unwrap_or(span.right)),
                 Island::Usage => (divider.unwrap_or(span.left), span.right),
-                Island::Volume | Island::Notice | Island::Shelf => (span.left, span.right),
+                Island::Volume | Island::Notice | Island::Shelf | Island::Accessories => {
+                    (span.left, span.right)
+                }
             };
             self.island_hits.push(IslandHit {
                 bounds: (left, 0.0, right, bar_height),
@@ -1168,9 +1225,11 @@ impl MenuBar {
             let desired = px(match kind {
                 Island::Music if card => PLAYER_CARD_WIDTH,
                 Island::Music => 360.0,
-                Island::Usage | Island::Volume | Island::Notice | Island::Shelf => {
-                    ISLAND_EXPANDED_WIDTH
-                }
+                Island::Usage
+                | Island::Volume
+                | Island::Notice
+                | Island::Shelf
+                | Island::Accessories => ISLAND_EXPANDED_WIDTH,
             });
             if merged {
                 let height = px(look.panel_height());
@@ -1222,7 +1281,7 @@ impl MenuBar {
                     Island::Usage => {
                         self.draw_usage_panel(gfx, &content, geometry, height, look, &providers)?
                     }
-                    Island::Volume | Island::Notice | Island::Shelf => {}
+                    Island::Volume | Island::Notice | Island::Shelf | Island::Accessories => {}
                 }
                 layers.InsertAtTop(&panel_group)?;
                 self.animate_merged(gfx, look, &group, &clip, closed)?;
@@ -1322,7 +1381,7 @@ impl MenuBar {
                 Island::Usage => {
                     self.draw_usage_panel(gfx, &content, geometry, height, look, &providers)?
                 }
-                Island::Volume | Island::Notice | Island::Shelf => {}
+                Island::Volume | Island::Notice | Island::Shelf | Island::Accessories => {}
             }
             layers.InsertAtTop(&panel_group)?;
             let prev_panel = self.look.as_ref().and_then(|prev| prev.panel);
@@ -1487,7 +1546,16 @@ pub(super) fn animate_island_enter(
     Ok(())
 }
 
-fn animate_volume_enter(
+/// Behind an accessory's capsule.
+fn capsule_fill(light: bool) -> windows::UI::Color {
+    if light {
+        rgba(0, 0, 0, 20)
+    } else {
+        rgba(255, 255, 255, 36)
+    }
+}
+
+pub(super) fn animate_volume_enter(
     gfx: &Gfx,
     visual: &ContainerVisual,
     anchor_x: f32,

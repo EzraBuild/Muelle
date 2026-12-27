@@ -175,6 +175,8 @@
   "menuBarMusicFolderReset": "Use default",
   "accessoryBattery": "Accessory battery",
   "accessoryBatteryHint": "Shows the charge of supported mice and headsets.",
+  "accessoryCapsules": "Show accessories as capsules",
+  "accessoryCapsulesHint": "One per device, with a bar for its level.",
   "menuBarSystemMonitor": "System monitor",
   "menuBarSystemMonitorHint": "CPU, memory and network speed. Click to open Task Manager.",
   "menuBarNotifications": "Notifications button",

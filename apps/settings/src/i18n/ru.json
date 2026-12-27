@@ -175,6 +175,8 @@
   "menuBarMusicFolderReset": "По умолчанию",
   "accessoryBattery": "Заряд аксессуаров",
   "accessoryBatteryHint": "Показывает уровень заряда поддерживаемых мышей и наушников.",
+  "accessoryCapsules": "Показывать аксессуары капсулами",
+  "accessoryCapsulesHint": "По одной на устройство, с полосой уровня заряда.",
   "menuBarSystemMonitor": "Системный монитор",
   "menuBarSystemMonitorHint": "Процессор, память и скорость сети. По клику открывает диспетчер задач.",
   "menuBarNotifications": "Уведомления",

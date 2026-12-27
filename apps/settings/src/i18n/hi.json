@@ -175,6 +175,8 @@
   "menuBarMusicFolderReset": "डिफ़ॉल्ट उपयोग करें",
   "accessoryBattery": "एक्सेसरी की बैटरी",
   "accessoryBatteryHint": "संगत माउस और हेडसेट की बैटरी दिखाता है।",
+  "accessoryCapsules": "एक्सेसरी को कैप्सूल में दिखाएँ",
+  "accessoryCapsulesHint": "हर डिवाइस के लिए एक कैप्सूल, बैटरी स्तर की पट्टी के साथ।",
   "menuBarSystemMonitor": "सिस्टम मॉनिटर",
   "menuBarSystemMonitorHint": "CPU, मेमोरी और नेटवर्क गति। क्लिक करके टास्क मैनेजर खोलें।",
   "menuBarNotifications": "सूचना बटन",

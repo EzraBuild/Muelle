@@ -816,7 +816,8 @@ mod tests {
             vec![Reading {
                 slot: 2,
                 kind: muelle_shell::accessories::Kind::Mouse,
-                percent: Some(90)
+                percent: Some(90),
+                charging: Some(false),
             }]
         );
         receiver.fail = None;

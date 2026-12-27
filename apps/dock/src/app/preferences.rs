@@ -416,6 +416,7 @@ impl App {
             island_cover_tint: self.config.menu_bar_island_cover_tint,
             island_dark_popups: self.config.menu_bar_island_dark_popups,
             shelf: self.config.menu_bar_shelf,
+            accessory_capsules: self.config.menu_bar_accessory_capsules,
             // With the weekly limit or without percentages the usage changes
             // width: size it by what it shows, with the usual spaces unless
             // they were set by hand.

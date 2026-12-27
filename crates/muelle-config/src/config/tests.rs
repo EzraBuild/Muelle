@@ -742,6 +742,13 @@ fn dock_usage_is_opt_in_apart_from_the_bar_and_can_go_anywhere() {
 }
 
 #[test]
+fn accessory_capsules_are_opt_in() {
+    let read = |json: &str| serde_json::from_str::<Config>(json).unwrap_or_default();
+    assert!(!read(r#"{"accessoryBattery":true}"#).menu_bar_accessory_capsules);
+    assert!(read(r#"{"menuBarAccessoryCapsules":true}"#).menu_bar_accessory_capsules);
+}
+
+#[test]
 fn dock_accessories_is_opt_in_and_apart_from_the_bar() {
     use DockWidget::{Accessories, Clock, Status, Weather};
     let read = |json: &str| serde_json::from_str::<Config>(json).unwrap_or_default();

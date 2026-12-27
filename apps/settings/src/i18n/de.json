@@ -173,6 +173,8 @@
   "menuBarMusicFolderReset": "Standard verwenden",
   "accessoryBattery": "Akkustand von Zubehör",
   "accessoryBatteryHint": "Zeigt den Akkustand unterstützter Mäuse und Headsets an.",
+  "accessoryCapsules": "Zubehör als Kapseln anzeigen",
+  "accessoryCapsulesHint": "Eine Kapsel pro Gerät mit einem Balken für den Ladestand.",
   "menuBarSystemMonitor": "Systemmonitor",
   "menuBarSystemMonitorHint": "CPU, Arbeitsspeicher und Netzwerkgeschwindigkeit. Ein Klick öffnet den Task-Manager.",
   "menuBarNotifications": "Benachrichtigungsschaltfläche",

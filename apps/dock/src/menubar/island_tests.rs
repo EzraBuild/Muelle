@@ -1549,7 +1549,7 @@ fn accessory_opt_out_blocks_startup_resume_and_retry() -> Result<()> {
 
 #[test]
 fn accessory_status_ignores_hidden_metadata_and_hides_incomplete_readings() {
-    use muelle_shell::accessories::{Device, State};
+    use muelle_shell::accessories::{Device, Link, State};
     let mut snapshot = AccessorySnapshot {
         state: State::Ready,
         ..Default::default()
@@ -1563,6 +1563,9 @@ fn accessory_status_ignores_hidden_metadata_and_hides_incomplete_readings() {
             percent: Some(0),
             conflicting: false,
             active_audio: false,
+            link: Link::Bluetooth,
+            charging: None,
+            held: false,
         },
         Device {
             id: "headset".into(),
@@ -1571,6 +1574,9 @@ fn accessory_status_ignores_hidden_metadata_and_hides_incomplete_readings() {
             percent: None,
             conflicting: false,
             active_audio: true,
+            link: Link::Bluetooth,
+            charging: None,
+            held: false,
         },
         Device {
             id: "keyboard".into(),
@@ -1579,6 +1585,9 @@ fn accessory_status_ignores_hidden_metadata_and_hides_incomplete_readings() {
             percent: Some(84),
             conflicting: false,
             active_audio: false,
+            link: Link::Bluetooth,
+            charging: None,
+            held: false,
         },
     ];
     let before = accessory_readings(&snapshot);
@@ -1595,7 +1604,7 @@ fn accessory_status_ignores_hidden_metadata_and_hides_incomplete_readings() {
 
 #[test]
 #[ignore = "Requires Windows desktop composition; keeps the test bar hidden"]
-fn accessory_indicators_render_without_controls_or_popups() -> Result<()> {
+fn accessory_indicators_open_their_card_only_on_click() -> Result<()> {
     use anyhow::Context;
     use windows::Win32::System::WinRT::{
         CreateDispatcherQueueController, DQTAT_COM_STA, DQTYPE_THREAD_CURRENT,
@@ -1630,23 +1639,53 @@ fn accessory_indicators_render_without_controls_or_popups() -> Result<()> {
                     Some(AccessoryReading {
                         kind: AccessoryKind::Mouse,
                         percent: Some(76),
+                        held: false,
                     }),
                     Some(AccessoryReading {
                         kind: AccessoryKind::Headset,
                         percent: Some(58),
+                        held: false,
                     }),
                     Some(AccessoryReading {
                         kind: AccessoryKind::Keyboard,
                         percent: Some(91),
+                        held: false,
                     }),
                 ];
                 bar.build(&gfx, &look)?;
                 let root: ContainerVisual = bar.surface.Children()?.First()?.Current()?.cast()?;
                 assert_eq!(root.Children()?.Count()?, empty_visuals + 6);
-                assert_eq!(bar.zones.len(), controls);
+                assert_eq!(bar.zones.len(), controls + 3);
                 assert!(bar.island_hits.is_empty());
                 assert!(bar.outside_click_hook.is_none());
                 assert_eq!(bar.panel, None);
+
+                look.accessory_rows = super::accessory_panel::sample();
+                look.panel = Some(Island::Accessories);
+                bar.build(&gfx, &look)?;
+                let bar_width = (look.screen.right - look.screen.left) as f32;
+                let card = bar.panel_span;
+                assert!(card.width() > 0.0 && card.left >= 0.0 && card.right <= bar_width);
+                // Moving from an icon to the card must not close it.
+                for (left, right, action) in &bar.zones {
+                    if *action == Action::Accessories {
+                        let middle = (left + right) / 2.0;
+                        assert!(bar.icon_row_span.left <= middle);
+                        assert!(middle <= bar.icon_row_span.right);
+                    }
+                }
+                // As capsules, each adds its background and opens the same card.
+                look.widgets.accessory_capsules = true;
+                bar.build(&gfx, &look)?;
+                assert_eq!(bar.zones.len(), controls + 3);
+                assert!(bar.panel_span.width() > 0.0);
+                look.widgets.accessory_capsules = false;
+                // Without accessories there is no card.
+                look.accessories = [None, None, None];
+                look.accessory_rows.clear();
+                bar.build(&gfx, &look)?;
+                assert_eq!(bar.panel_span.width(), 0.0);
+                look.panel = None;
             }
         }
     }

@@ -3,9 +3,19 @@
 La opción **Ajustes → Barra superior → Mostrar batería de accesorios** está
 desactivada por defecto. Al activarla, la detección es automática mientras exista
 la barra superior. Un ratón y unos auriculares conectados muestran su icono y
-porcentaje junto al idioma y la batería del equipo. No hay popup ni botón Bluetooth vacío.
-Sin accesorios conectados no se reserva espacio. Los indicadores son pasivos y
-conservan el cursor de flecha, la tipografía, colores y escala de la barra.
+porcentaje junto al idioma y la batería del equipo. Sin accesorios conectados no
+se reserva espacio. Los indicadores conservan la tipografía, colores y escala de
+la barra.
+
+Un clic en cualquiera abre una tarjeta con todos los accesorios: nombre, nivel,
+conexión (Bluetooth o receptor USB) y si se carga. Muestra lo que el lector ya
+tiene: abrirla no consulta nada. La carga solo se indica con los receptores USB
+que la dan; por Bluetooth el lector solo obtiene el nivel. Un accesorio que deja
+de responder se atenúa y muestra su última lectura.
+
+`menuBarAccessoryCapsules` (desactivada por defecto) los muestra como cápsulas: una
+por dispositivo, hasta cuatro, con su icono y una barra de nivel, roja desde el 20 %.
+La tarjeta los lista todos.
 
 ## Datos y compatibilidad
 
@@ -37,8 +47,8 @@ Reanudación, cambios de audio y reintentos no pueden reactivarlo. Solo queda la
 preferencia en memoria; las mediciones del lector de abajo corresponden a la
 opción activada, no al estado inicial de la app.
 
-El hilo gráfico solo compara dos lecturas pequeñas: cambios de nombre o de
-dispositivos no representados no reconstruyen la barra. El mismo ejecutable con
+El hilo gráfico solo compara lecturas pequeñas, las de los indicadores y las de
+la tarjeta: sin cambios en ellas no se reconstruye la barra. El mismo ejecutable con
 `--accessories-worker` aloja los proveedores WinRT en MTA, fuera del hilo gráfico.
 Tres watchers filtrados, cola no bloqueante de 256 eventos y agrupación de ráfagas
 durante 120 ms evitan barridos por fotograma. Bluetooth sigue usando eventos;

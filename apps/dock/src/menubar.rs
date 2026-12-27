@@ -16,6 +16,7 @@
 //! Widgets appear only if the user has them on the Windows taskbar. Network
 //! and volume changes arrive through separate notifications; nothing polls.
 
+mod accessory_panel;
 mod clock;
 pub(crate) mod controls;
 mod events;
@@ -267,7 +268,8 @@ pub(crate) mod glyph {
 enum Action {
     /// The circle at the left end: the menu like macOS's Apple menu.
     SystemMenu,
-    AccessoryIndicator,
+    /// An accessory's battery: opens the card.
+    Accessories,
     QuickSettings,
     Notifications,
     /// The clock: the user's own target, or the notification center.
@@ -352,6 +354,8 @@ pub struct MenuBarWidgets {
     pub island_dark_popups: bool,
     /// Files dropped on the bar are kept on the island's shelf (`Config::menu_bar_shelf`).
     pub shelf: bool,
+    /// Accessories as capsules (`Config::menu_bar_accessory_capsules`).
+    pub accessory_capsules: bool,
 }
 
 impl Default for MenuBarWidgets {
@@ -383,6 +387,7 @@ impl Default for MenuBarWidgets {
             claude_notices: false,
             island_merged: false,
             island_cover_tint: false,
+            accessory_capsules: false,
             island_dark_popups: false,
             shelf: false,
         }
@@ -406,6 +411,8 @@ struct Status {
 struct Look {
     tray: tray::Snapshot,
     accessories: [Option<AccessoryReading>; 3],
+    /// The accessory card's rows.
+    accessory_rows: Vec<accessory_panel::Row>,
     /// The system monitor's lines (see `MenuBar::monitor_lines`) while on.
     monitor: Option<[String; 4]>,
     weather: Option<BarWeather>,
@@ -463,6 +470,7 @@ struct Look {
 pub(crate) struct AccessoryReading {
     pub(crate) kind: AccessoryKind,
     pub(crate) percent: Option<u8>,
+    pub(crate) held: bool,
 }
 
 /// How large each look of the icon is, in logical pixels.
@@ -507,6 +515,7 @@ pub(crate) fn accessory_readings(snapshot: &AccessorySnapshot) -> [Option<Access
         device.map(|device| AccessoryReading {
             kind: device.kind,
             percent: device.percent,
+            held: device.held,
         })
     })
 }
@@ -554,6 +563,7 @@ impl Look {
             Some(Island::Notice) => NOTICE_HEIGHT,
             Some(Island::Usage) => self.usage_content_height(),
             Some(Island::Shelf) => shelf_panel::height(&self.shelf),
+            Some(Island::Accessories) => accessory_panel::height(self.accessory_rows.len()),
             None => 0.0,
         }
     }
@@ -583,12 +593,14 @@ pub(crate) enum Island {
     Notice,
     /// Copies of files dropped on the bar, to drag into another app.
     Shelf,
+    /// The accessory battery card.
+    Accessories,
 }
 
 impl Island {
     /// Whether it hangs under an icon of the bar rather than the island.
     fn hangs_from_icon(self) -> bool {
-        self == Island::Volume
+        matches!(self, Island::Volume | Island::Accessories)
     }
 }
 

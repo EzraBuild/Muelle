@@ -175,6 +175,8 @@
   "menuBarMusicFolderReset": "기본값 사용",
   "accessoryBattery": "주변기기 배터리",
   "accessoryBatteryHint": "지원되는 마우스 및 헤드셋의 배터리 잔량을 표시합니다.",
+  "accessoryCapsules": "주변기기를 캡슐로 표시",
+  "accessoryCapsulesHint": "기기마다 배터리 잔량 막대가 있는 캡슐을 표시합니다.",
   "menuBarSystemMonitor": "시스템 모니터",
   "menuBarSystemMonitorHint": "CPU, 메모리 및 네트워크 속도를 표시합니다. 클릭하면 작업 관리자가 열립니다.",
   "menuBarNotifications": "알림 버튼",

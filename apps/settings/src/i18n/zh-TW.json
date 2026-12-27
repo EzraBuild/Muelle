@@ -175,6 +175,8 @@
   "menuBarMusicFolderReset": "使用預設",
   "accessoryBattery": "配件電量",
   "accessoryBatteryHint": "顯示相容滑鼠和耳機的電量。",
+  "accessoryCapsules": "以膠囊顯示配件",
+  "accessoryCapsulesHint": "每個裝置一個膠囊，並以長條顯示電量。",
   "menuBarSystemMonitor": "系統監視器",
   "menuBarSystemMonitorHint": "CPU、記憶體和網速。點選開啟工作管理員。",
   "menuBarNotifications": "通知按鈕",

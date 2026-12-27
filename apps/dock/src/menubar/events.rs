@@ -500,7 +500,11 @@ impl MenuBar {
                     tray.invoke(id, false);
                 }
             }
-            Some(Action::AccessoryIndicator) => {}
+            Some(Action::Accessories) => {
+                if icon_panel_was_open != Some(Island::Accessories) {
+                    self.open_icon_panel(gfx, Island::Accessories)?;
+                }
+            }
             // The dock opens it: it knows the apps that are running.
             Some(Action::SystemMenu) => {}
             Some(Action::QuickSettings) => launcher::open_quick_settings_from(origin),
@@ -798,6 +802,9 @@ impl MenuBar {
                 .map_or([None, None, None], |monitor| {
                     accessory_readings(&monitor.snapshot())
                 }),
+            accessory_rows: self.accessories.as_ref().map_or_else(Vec::new, |monitor| {
+                super::accessory_panel::rows(&monitor.snapshot())
+            }),
             monitor: self.monitor_lines(),
             weather: self.weather.as_ref().map(|(_, weather)| weather.clone()),
             language: strings::language(),

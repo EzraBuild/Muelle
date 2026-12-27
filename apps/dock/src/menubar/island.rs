@@ -108,8 +108,9 @@ pub(super) fn available_panel(
         Island::Music => music,
         Island::Usage => usage,
         Island::Volume => volume,
-        // Drawn only while the shelf is on; otherwise the bar closes it.
-        Island::Notice | Island::Shelf => true,
+        // Drawn only while the shelf is on, or an accessory connected;
+        // otherwise the bar closes it.
+        Island::Notice | Island::Shelf | Island::Accessories => true,
     })
 }
 

@@ -32,6 +32,14 @@ impl Kind {
     }
 }
 
+/// How an accessory reaches the PC.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Link {
+    Bluetooth,
+    Receiver,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Device {
@@ -41,6 +49,11 @@ pub struct Device {
     pub percent: Option<u8>,
     pub conflicting: bool,
     pub active_audio: bool,
+    pub link: Link,
+    /// `None` when unknown; only some USB receivers report it.
+    pub charging: Option<bool>,
+    /// It stopped answering: `percent` is its last reading.
+    pub held: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -127,6 +140,9 @@ pub fn assemble(endpoints: Vec<Endpoint>, levels: BTreeMap<String, BTreeSet<u8>>
             percent,
             conflicting,
             active_audio: false,
+            link: Link::Bluetooth,
+            charging: None,
+            held: false,
         };
         // A2DP, hands-free and BLE endpoints may describe the same accessory.
         devices
@@ -262,6 +278,9 @@ mod tests {
                 percent: Some(50),
                 conflicting: false,
                 active_audio: id == "b",
+                link: Link::Bluetooth,
+                charging: None,
+                held: false,
             })
             .collect();
         assert_eq!(

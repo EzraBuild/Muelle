@@ -175,6 +175,8 @@
   "menuBarMusicFolderReset": "Usar padrão",
   "accessoryBattery": "Bateria de acessórios",
   "accessoryBatteryHint": "Mostra a carga de mouses e fones compatíveis.",
+  "accessoryCapsules": "Mostrar acessórios como cápsulas",
+  "accessoryCapsulesHint": "Uma por dispositivo, com uma barra para o nível.",
   "menuBarSystemMonitor": "Monitor do sistema",
   "menuBarSystemMonitorHint": "CPU, memória e velocidade de rede. Clique para abrir o Gerenciador de Tarefas.",
   "menuBarNotifications": "Botão de notificações",

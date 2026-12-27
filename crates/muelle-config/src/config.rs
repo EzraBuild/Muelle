@@ -254,6 +254,9 @@ pub struct Config {
     pub menu_bar_shelf: bool,
     /// Opt-in peripheral monitoring. Off means no accessory reader or queries.
     pub accessory_battery: bool,
+    /// The menu bar's accessories as capsules with a level bar, instead of an
+    /// icon and its percentage.
+    pub menu_bar_accessory_capsules: bool,
     /// Weather card; enabled by default.
     pub weather: bool,
     /// A shorter weather card along the bottom: the degrees and the sky,
@@ -766,6 +769,7 @@ impl Default for Config {
             menu_bar_icon: MenuBarIcon::Windows,
             menu_bar_icon_file: None,
             accessory_battery: false,
+            menu_bar_accessory_capsules: false,
             weather: true,
             weather_compact: false,
             weather_style: WeatherStyle::Sky,

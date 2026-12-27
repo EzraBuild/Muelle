@@ -175,6 +175,8 @@
   "menuBarMusicFolderReset": "Varsayılanı kullan",
   "accessoryBattery": "Aksesuar pili",
   "accessoryBatteryHint": "Desteklenen fare ve kulaklıkların şarj durumunu gösterir.",
+  "accessoryCapsules": "Aksesuarları kapsül olarak göster",
+  "accessoryCapsulesHint": "Her aygıt için şarj düzeyi çubuğu olan bir kapsül.",
   "menuBarSystemMonitor": "Sistem izleyicisi",
   "menuBarSystemMonitorHint": "İşlemci, bellek ve ağ hızı. Görev Yöneticisi’ni açmak için tıklayın.",
   "menuBarNotifications": "Bildirimler düğmesi",

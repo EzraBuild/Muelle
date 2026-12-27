@@ -518,7 +518,7 @@ test("retired Windows status-item overrides expose no controls and create no sav
       texts[language].menuBarMusic, texts[language].aiUsage,
       texts[language].accessoryBattery, texts[language].menuBarSystemMonitor, texts[language].weatherShow,
       texts[language].menuBarNotifications, texts[language].menuBarAllDisplays,
-      texts[language].menuBarDimInactive,
+      texts[language].accessoryCapsules, texts[language].menuBarDimInactive,
       texts[language].menuBarLocalMusic,
       texts[language].menuBarCircle, texts[language].menuBarCircleMenu,
       texts[language].menuBarCircleExtraActions]);
@@ -2120,6 +2120,22 @@ test("dock status card toggle works independently of the menu bar and exposes no
     assert.deepEqual(view.calls, [{ dockStatus: true }]);
     assert.equal(subRow(texts.en.menuBarNotifications).props.open, true);
     assert.equal(subRow(texts.en.accessoryBattery).props.open, true);
+  } finally { cleanup(); }
+});
+
+test("accessory capsules are offered only while the menu bar shows accessories", async () => {
+  const view = fixture("menubar", { menuBar: true, accessoryBattery: false });
+  const cleanup = await view.mount();
+  const row = () =>
+    [...elements(view.body())].find((node) => node.props.label === texts.en.accessoryCapsules && "open" in node.props);
+  try {
+    assert.equal(row().props.open, false);
+    view.change(texts.en.accessoryBattery, true);
+    view.fire(32); await settle();
+    assert.equal(row().props.open, true);
+    view.change(texts.en.accessoryCapsules, true);
+    view.fire(32); await settle();
+    assert.deepEqual(view.calls, [{ accessoryBattery: true }, { menuBarAccessoryCapsules: true }]);
   } finally { cleanup(); }
 });
 

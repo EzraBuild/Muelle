@@ -175,6 +175,8 @@
   "menuBarMusicFolderReset": "使用默认",
   "accessoryBattery": "配件电量",
   "accessoryBatteryHint": "显示兼容鼠标和耳机的电量。",
+  "accessoryCapsules": "以胶囊显示配件",
+  "accessoryCapsulesHint": "每个设备一个胶囊，用进度条显示电量。",
   "menuBarSystemMonitor": "系统监视器",
   "menuBarSystemMonitorHint": "CPU、内存和网速。点击打开任务管理器。",
   "menuBarNotifications": "通知按钮",

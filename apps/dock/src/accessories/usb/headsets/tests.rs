@@ -51,7 +51,13 @@ fn alpha_checks_connection_and_never_reads_a_charging_percentage() -> Result<()>
         (vec![0x21, 0xbb, 3], vec![0x21, 0xbb, 3, 0]),
         (vec![0x21, 0xbb, 0x0c], vec![0x21, 0xbb, 0x0c, 1]),
     ]);
-    assert_eq!(read(Model::CloudAlpha, &mut charging)?, Some(reading(None)));
+    assert_eq!(
+        read(Model::CloudAlpha, &mut charging)?,
+        Some(Reading {
+            charging: Some(true),
+            ..reading(None)
+        })
+    );
     assert!(charging.0.is_empty());
     Ok(())
 }

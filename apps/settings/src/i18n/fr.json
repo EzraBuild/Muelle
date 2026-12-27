@@ -175,6 +175,8 @@
   "menuBarMusicFolderReset": "Par défaut",
   "accessoryBattery": "Batterie des accessoires",
   "accessoryBatteryHint": "Charge des souris et casques compatibles.",
+  "accessoryCapsules": "Afficher les accessoires en capsules",
+  "accessoryCapsulesHint": "Une par appareil, avec une barre pour son niveau.",
   "menuBarSystemMonitor": "Moniteur système",
   "menuBarSystemMonitorHint": "Processeur, mémoire et débit réseau. Un clic ouvre le Gestionnaire des tâches.",
   "menuBarNotifications": "Bouton de notifications",
