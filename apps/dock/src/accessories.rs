@@ -99,12 +99,10 @@ impl Shared {
                 .snapshot
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner);
-            if **stored == value {
-                false
-            } else {
-                *stored = Arc::new(value);
-                true
-            }
+            // A new time alone wakes nobody: the bar reads it at its next minute.
+            let changed = !stored.same_but_times(&value);
+            *stored = Arc::new(value);
+            changed
         };
         if changed && self.alive.load(Ordering::Acquire) {
             // SAFETY: Asynchronous scalar notification to the live owner.

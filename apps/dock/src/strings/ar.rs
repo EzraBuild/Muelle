@@ -25,6 +25,8 @@ pub(super) const TEXT: Strings = Strings {
     accessory_receiver: "مستقبِل USB",
     accessory_charging: "قيد الشحن",
     accessory_held: "لا يستجيب",
+    accessory_measured: "قيس قبل {minutes} د",
+    accessory_measured_now: "قيس الآن",
     usage_title: "استخدام الذكاء الاصطناعي",
     usage_session: "الجلسة",
     usage_weekly: "أسبوعي",

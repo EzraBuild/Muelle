@@ -342,14 +342,14 @@ impl MenuBar {
         let symbol = |layers: &[(char, f32)]| gfx.glyph_brush(layers, size, ink);
         // The bell, the headphones and the switches fill more of their box
         // than the other glyphs, and a tray bitmap less: evened out.
-        let tall = |glyph: char| gfx.glyph_brush(&[(glyph, 1.0)], size * 0.87, ink);
+        let tall = size * 0.87;
         let mut items: Vec<(LabelBrush, Action)> = Vec::new();
         // The notification bell, when chosen, takes the very end of the bar.
         if look.widgets.notifications {
             items.push((
                 gfx.notification_bell_brush(
                     glyph::bell(look.notifications_silenced),
-                    size * 0.87,
+                    tall,
                     ink,
                     look.unread_notifications,
                 )?,
@@ -428,11 +428,13 @@ impl MenuBar {
         }
         let mut accessory_labels = Vec::new();
         let mut held_items = Vec::new();
-        let accessory_icon = |kind| match kind {
-            AccessoryKind::Headset => tall(accessory_panel::icon(kind)),
-            AccessoryKind::Mouse | AccessoryKind::Keyboard => {
-                symbol(&[(accessory_panel::icon(kind), 1.0)])
-            }
+        // In the color of `level`, or the bar's own without one.
+        let accessory_icon = |kind, level| {
+            let size = match kind {
+                AccessoryKind::Headset => tall,
+                AccessoryKind::Mouse | AccessoryKind::Keyboard => size,
+            };
+            gfx.accessory_glyph_brush(accessory_panel::icon(kind), level, size, ink)
         };
         let capsules = look.widgets.accessory_capsules;
         if capsules {
@@ -441,13 +443,15 @@ impl MenuBar {
                 .iter()
                 .take(accessory_panel::MAX_CAPSULES);
             for row in shown.rev() {
-                let level = match row.percent {
-                    Some(percent) => gfx.level_bar_brush(percent, row.is_charging(), size, ink)?,
-                    None => gfx.text_brush("—", size, false, ink)?,
+                let level = if row.percent.is_some() || row.is_charging() {
+                    gfx.level_bar_brush(row.percent, row.is_charging(), 24.0 * size, size, ink)?
+                } else {
+                    gfx.text_brush("—", size, false, ink)?
                 };
                 accessory_labels.push((items.len(), level));
                 held_items.extend(row.held.then_some(items.len()));
-                items.push((accessory_icon(row.kind)?, Action::Accessories));
+                let icon = accessory_icon(row.kind, row.percent)?;
+                items.push((icon, Action::Accessories));
             }
         } else {
             for device in look.accessories.into_iter().flatten().rev() {
@@ -456,7 +460,7 @@ impl MenuBar {
                     .map_or_else(|| "—".to_owned(), |percent| format!("{percent}%"));
                 accessory_labels.push((items.len(), gfx.text_brush(&value, size, false, ink)?));
                 held_items.extend(device.held.then_some(items.len()));
-                items.push((accessory_icon(device.kind)?, Action::Accessories));
+                items.push((accessory_icon(device.kind, None)?, Action::Accessories));
             }
         }
         if let Some(language) = &look.input {

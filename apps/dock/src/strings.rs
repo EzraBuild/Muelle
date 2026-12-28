@@ -48,6 +48,8 @@ pub struct Strings {
     pub accessory_receiver: &'static str,
     pub accessory_charging: &'static str,
     pub accessory_held: &'static str,
+    pub accessory_measured: &'static str,
+    pub accessory_measured_now: &'static str,
     pub usage_title: &'static str,
     /// The five-hour and seven-day limits, short, on the Dock's usage card.
     pub usage_session: &'static str,

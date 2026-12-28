@@ -61,6 +61,8 @@ pub(super) const TEXT: Strings = Strings {
     accessory_receiver: "USB receiver",
     accessory_charging: "Charging",
     accessory_held: "Not responding",
+    accessory_measured: "Measured {minutes} min ago",
+    accessory_measured_now: "Measured just now",
     usage_title: "AI usage",
     usage_session: "Session",
     usage_weekly: "Weekly",

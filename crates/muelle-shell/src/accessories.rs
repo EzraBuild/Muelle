@@ -1,6 +1,9 @@
 //! Cached accessory data shared by the native reader and the menu bar.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -54,6 +57,16 @@ pub struct Device {
     pub charging: Option<bool>,
     /// It stopped answering: `percent` is its last reading.
     pub held: bool,
+    /// Unix time of the reading. `None` over Bluetooth, where Windows does not
+    /// tell when it was taken.
+    pub measured_at: Option<u64>,
+}
+
+/// Unix time in seconds, for `Device::measured_at`.
+pub fn now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs())
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -74,7 +87,42 @@ pub struct Snapshot {
     pub received_at: Option<u64>,
 }
 
+impl Device {
+    /// Adds what a USB receiver says about this Bluetooth accessory. The
+    /// receiver's reading brings its own connection, charging and time.
+    pub fn merge(&mut self, reading: &Self) {
+        if self.conflicting {
+            return;
+        }
+        if self.percent.is_none() || (self.percent == reading.percent && !reading.held) {
+            self.percent = reading.percent;
+            self.link = reading.link;
+            self.charging = reading.charging;
+            self.held = reading.held;
+            self.measured_at = reading.measured_at;
+        } else if reading.percent.is_some() && self.percent != reading.percent {
+            self.percent = None;
+            self.conflicting = true;
+        }
+    }
+}
+
 impl Snapshot {
+    /// Whether `other` only differs in when its data was read.
+    pub fn same_but_times(&self, other: &Self) -> bool {
+        let untimed = |device: &Device| Device {
+            measured_at: None,
+            ..device.clone()
+        };
+        self.state == other.state
+            && self.devices.len() == other.devices.len()
+            && self
+                .devices
+                .iter()
+                .zip(&other.devices)
+                .all(|(a, b)| untimed(a) == untimed(b))
+    }
+
     pub fn valid(&self) -> bool {
         let mut ids = BTreeSet::new();
         self.devices.len() <= MAX_DEVICES
@@ -143,6 +191,7 @@ pub fn assemble(endpoints: Vec<Endpoint>, levels: BTreeMap<String, BTreeSet<u8>>
             link: Link::Bluetooth,
             charging: None,
             held: false,
+            measured_at: None,
         };
         // A2DP, hands-free and BLE endpoints may describe the same accessory.
         devices
@@ -230,6 +279,51 @@ mod tests {
         assert_eq!(rows.len(), 2);
     }
     #[test]
+    fn a_receiver_reading_brings_its_own_connection_and_time() {
+        let bluetooth = |percent| Device {
+            percent,
+            ..assemble(vec![endpoint("a", Some(true))], BTreeMap::new()).remove(0)
+        };
+        let receiver = |percent, held| Device {
+            link: Link::Receiver,
+            charging: Some(true),
+            held,
+            measured_at: Some(1000),
+            ..bluetooth(percent)
+        };
+        let merged = |own, reading: &Device| {
+            let mut device = bluetooth(own);
+            device.merge(reading);
+            device
+        };
+        let live = receiver(Some(60), false);
+        // Without a level of its own, or with the same one.
+        assert_eq!(merged(None, &live), live);
+        assert_eq!(merged(Some(60), &live), live);
+        // An old or empty reading does not replace a live level.
+        for old in [receiver(Some(60), true), receiver(None, false)] {
+            assert_eq!(merged(Some(60), &old), bluetooth(Some(60)));
+        }
+        let different = merged(Some(80), &live);
+        assert!(different.conflicting && different.percent.is_none());
+    }
+
+    #[test]
+    fn a_later_reading_with_the_same_values_is_not_a_change() {
+        let at = |measured_at, percent| Snapshot {
+            state: State::Ready,
+            devices: vec![Device {
+                measured_at,
+                percent: Some(percent),
+                ..assemble(vec![endpoint("a", Some(true))], BTreeMap::new()).remove(0)
+            }],
+            received_at: measured_at,
+        };
+        assert!(at(Some(1), 50).same_but_times(&at(Some(61), 50)));
+        assert!(!at(Some(1), 50).same_but_times(&at(Some(61), 49)));
+    }
+
+    #[test]
     fn source_failure_does_not_reuse_compact_percentages() {
         let mut snapshot = Snapshot {
             state: State::Ready,
@@ -281,6 +375,7 @@ mod tests {
                 link: Link::Bluetooth,
                 charging: None,
                 held: false,
+                measured_at: None,
             })
             .collect();
         assert_eq!(

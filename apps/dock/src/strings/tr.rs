@@ -70,6 +70,8 @@ pub(super) const TEXT: Strings = Strings {
     accessory_receiver: "USB alıcısı",
     accessory_charging: "Şarj oluyor",
     accessory_held: "Yanıt vermiyor",
+    accessory_measured: "{minutes} dk önce ölçüldü",
+    accessory_measured_now: "Az önce ölçüldü",
     usage_title: "Yapay zekâ kullanımı",
     usage_session: "Oturum",
     usage_weekly: "Haftalık",

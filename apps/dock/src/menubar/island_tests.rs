@@ -1566,6 +1566,7 @@ fn accessory_status_ignores_hidden_metadata_and_hides_incomplete_readings() {
             link: Link::Bluetooth,
             charging: None,
             held: false,
+            measured_at: None,
         },
         Device {
             id: "headset".into(),
@@ -1577,6 +1578,7 @@ fn accessory_status_ignores_hidden_metadata_and_hides_incomplete_readings() {
             link: Link::Bluetooth,
             charging: None,
             held: false,
+            measured_at: None,
         },
         Device {
             id: "keyboard".into(),
@@ -1588,6 +1590,7 @@ fn accessory_status_ignores_hidden_metadata_and_hides_incomplete_readings() {
             link: Link::Bluetooth,
             charging: None,
             held: false,
+            measured_at: None,
         },
     ];
     let before = accessory_readings(&snapshot);
@@ -1688,6 +1691,17 @@ fn accessory_indicators_open_their_card_only_on_click() -> Result<()> {
                 look.panel = None;
             }
         }
+    }
+    // Each bar ages the rows for its own card: a copy's is open while the
+    // primary bar's, whose look it draws, is closed.
+    look.accessory_rows = super::accessory_panel::sample();
+    for open in [true, false] {
+        bar.panel = open.then_some(Island::Accessories);
+        let mut own = look.clone();
+        bar.keep_own(&mut own);
+        bar.apply_look(&gfx, own)?;
+        let drawn = bar.look.as_ref().context("missing look")?;
+        assert_eq!(drawn.accessory_rows[0].is_aged(), open);
     }
     Ok(())
 }

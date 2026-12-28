@@ -515,14 +515,7 @@ fn snapshot(
     let mut devices = assemble(found, levels);
     for reading in usb.devices() {
         if let Some(existing) = devices.iter_mut().find(|device| device.id == reading.id) {
-            if existing.percent.is_none() && !existing.conflicting {
-                existing.percent = reading.percent;
-                existing.charging = reading.charging;
-                existing.held = reading.held;
-            } else if reading.percent.is_some() && existing.percent != reading.percent {
-                existing.percent = None;
-                existing.conflicting = true;
-            }
+            existing.merge(reading);
         } else {
             devices.push(reading.clone());
         }

@@ -53,6 +53,28 @@ impl Model {
 }
 
 impl Profile {
+    /// The accessory's name, when its USB ID tells which one it is. A Logitech
+    /// receiver takes several, and Compx sells the same one to several brands.
+    pub fn name(self, kind: Kind) -> Option<&'static str> {
+        Some(match (self.model, self.product) {
+            (Model::Logitech | Model::Compx, _) => return None,
+            (Model::LogitechHeadset, 0x0ac4) => "Logitech G535",
+            (Model::LogitechHeadset, 0x0a66) => "Logitech G533",
+            (Model::LogitechHeadset, _) => "Logitech G PRO",
+            (Model::ProX2, _) => "Logitech G PRO X 2",
+            (Model::Nova5, _) => "SteelSeries Arctis Nova 5",
+            (Model::NovaDiscrete | Model::NovaPercent, _) => "SteelSeries Arctis Nova 7",
+            (Model::CloudAlpha, _) => "HyperX Cloud Alpha Wireless",
+            (Model::Cloud2Kingston, _) => "HyperX Cloud II Wireless",
+            (Model::BlackSharkV3, _) => "Razer BlackShark V3 Pro",
+            (Model::Razer, _) => "Razer DeathAdder V3 HyperSpeed",
+            (Model::CompxSplit, _) => "Dareu A950",
+            // The X68 is a keyboard, but the receiver also takes a mouse.
+            (Model::Yichip, _) if kind != Kind::Keyboard => return None,
+            (Model::Yichip, _) => "Attack Shark X68 PRO HE",
+        })
+    }
+
     /// How long a dongle that has just appeared is left alone before its first
     /// query. The BlackShark V3 Pro's can go silent when read about a second
     /// after it is plugged in, until it drops off the bus and comes back.
@@ -446,26 +468,29 @@ pub fn logitech(wire: &mut impl Wire, slot: u8, nonce: u8) -> Result<Option<Read
     }))
 }
 
-/// The percentage and whether it is charging.
+/// The percentage and whether it is charging, which some tell without a level.
 fn logitech_battery(wire: &mut impl Wire, slot: u8) -> Result<(Option<u8>, Option<bool>)> {
+    let mut charging = None;
     let battery = feature(wire, slot, 0x1004)?;
     if battery != 0 {
         let capabilities = hidpp_call(wire, slot, battery, 0, &[])?;
         let status = hidpp_call(wire, slot, battery, 1, &[])?;
+        // 0 discharging, 1 charging, 2 charging slowly, 3 full.
+        charging = (status[2] <= 3).then_some(matches!(status[2], 1 | 2));
         if let Some(percent) = unified_percent(&capabilities, &status) {
-            // 0 discharging, 1 charging, 2 charging slowly, 3 full.
-            return Ok((Some(percent), Some(matches!(status[2], 1 | 2))));
+            return Ok((Some(percent), charging));
         }
     }
     let battery = feature(wire, slot, 0x1000)?;
     if battery != 0 {
         let status = hidpp_call(wire, slot, battery, 0, &[])?;
-        if let Some(percent) = battery_status_percent(&status) {
-            // 0 discharging, 1 charging, 2 almost full, 3 full, 4 charging slowly.
-            return Ok((Some(percent), Some(matches!(status[2], 1 | 2 | 4))));
+        // 0 discharging, 1 charging, 2 almost full, 3 full, 4 charging slowly.
+        if status[2] <= 4 {
+            charging = Some(matches!(status[2], 1 | 2 | 4));
         }
+        return Ok((battery_status_percent(&status), charging));
     }
-    Ok((None, None))
+    Ok((None, charging))
 }
 
 /// G535 (046D:0AC4) Li-Ion discharge calibration (millivolts -> percent),
@@ -1102,6 +1127,15 @@ mod tests {
             ]));
             assert_eq!(logitech_battery(&mut older, 1)?, (Some(90), Some(charging)));
             assert!(older.0.is_empty());
+        }
+        // Charging without a level, and a state that is an error.
+        for (state, charging) in [(1, Some(true)), (5, None)] {
+            let mut unknown = Script(std::collections::VecDeque::from([
+                (hidpp_request(1, 0, 0, &[0x10, 4]), vec![0, 0, 0]),
+                (hidpp_request(1, 0, 0, &[0x10, 0]), vec![5, 0, 0]),
+                (hidpp_request(1, 5, 0, &[]), vec![0, 0, state]),
+            ]));
+            assert_eq!(logitech_battery(&mut unknown, 1)?, (None, charging));
         }
         Ok(())
     }

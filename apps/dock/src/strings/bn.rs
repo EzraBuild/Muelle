@@ -25,6 +25,8 @@ pub(super) const TEXT: Strings = Strings {
     accessory_receiver: "USB রিসিভার",
     accessory_charging: "চার্জ হচ্ছে",
     accessory_held: "সাড়া দিচ্ছে না",
+    accessory_measured: "{minutes} মিনিট আগে মাপা",
+    accessory_measured_now: "এইমাত্র মাপা",
     usage_title: "AI ব্যবহার",
     usage_session: "সেশন",
     usage_weekly: "সাপ্তাহিক",

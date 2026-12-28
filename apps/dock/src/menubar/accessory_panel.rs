@@ -19,13 +19,13 @@ use crate::{
     strings::{self, Strings},
 };
 
-const WIDTH: f32 = 280.0;
-const ROW: f32 = 46.0;
+const WIDTH: f32 = 340.0;
+const ROW: f32 = 62.0;
 const PADDING: f32 = 6.0;
 /// Capsules on the bar; the card lists the rest.
 pub(super) const MAX_CAPSULES: usize = 4;
 /// Keeps the card within a small screen.
-const MAX_ROWS: usize = 8;
+const MAX_ROWS: usize = 7;
 /// For the last reading of an accessory that stopped answering.
 pub(super) const HELD_OPACITY: f32 = 0.45;
 
@@ -37,11 +37,19 @@ pub(super) struct Row {
     link: Link,
     charging: Option<bool>,
     pub(super) held: bool,
+    measured_at: Option<u64>,
+    /// Whole minutes since the reading, while this bar's card is open.
+    minutes: Option<u64>,
 }
 
 impl Row {
     pub(super) fn is_charging(&self) -> bool {
         self.charging == Some(true) && !self.held
+    }
+
+    #[cfg(test)]
+    pub(super) fn is_aged(&self) -> bool {
+        self.minutes.is_some()
     }
 
     fn details(&self, text: &Strings) -> String {
@@ -56,6 +64,25 @@ impl Row {
             self.is_charging().then_some(text.accessory_charging)
         };
         state.map_or_else(|| link.to_owned(), |state| format!("{link} · {state}"))
+    }
+
+    fn measured(&self, text: &Strings) -> Option<String> {
+        Some(match self.minutes? {
+            0 => text.accessory_measured_now.to_owned(),
+            minutes => text
+                .accessory_measured
+                .replace("{minutes}", &minutes.to_string()),
+        })
+    }
+}
+
+/// Ages the rows for a bar whose card is open at Unix time `now`. A closed card
+/// has no ages, so it never redraws the bar as minutes pass.
+pub(super) fn set_ages(rows: &mut [Row], now: Option<u64>) {
+    for row in rows {
+        row.minutes = now
+            .zip(row.measured_at)
+            .map(|(now, at)| now.saturating_sub(at) / 60);
     }
 }
 
@@ -74,6 +101,8 @@ pub(super) fn rows(snapshot: &Snapshot) -> Vec<Row> {
             link: device.link,
             charging: device.charging,
             held: device.held,
+            measured_at: device.measured_at,
+            minutes: None,
         })
         .collect()
 }
@@ -126,8 +155,8 @@ impl MenuBar {
             px(PANEL_RADIUS),
         )?;
         for (index, row) in look.accessory_rows.iter().enumerate() {
-            let middle = px(PADDING + ROW * (index as f32 + 0.5));
-            draw_row(gfx, &content, geometry, row, middle)?;
+            let top = px(PADDING + ROW * index as f32);
+            draw_row(gfx, &content, geometry, row, top)?;
         }
         layers.InsertAtTop(&group)?;
         let before = self.look.as_ref().and_then(|look| look.panel);
@@ -150,7 +179,7 @@ fn draw_row(
     layers: &VisualCollection,
     geometry: IslandGeometry,
     row: &Row,
-    middle: f32,
+    top: f32,
 ) -> Result<()> {
     let px = |v: f32| geometry.px(v);
     let (scale, ink) = (geometry.scale, geometry.ink());
@@ -169,36 +198,36 @@ fn draw_row(
         Ok(())
     };
 
-    // Icons differ in width, so each is centred in a fixed slot.
-    let symbol = gfx.glyph_brush(&[(icon(row.kind), 1.0)], scale * 1.15, ink)?;
-    put(
-        &symbol,
-        px(14.0) + (px(20.0) - symbol.width) / 2.0,
-        middle,
-        shown,
-    )?;
+    let text = strings::text();
+    let (left, right) = (px(14.0), geometry.width - px(14.0));
+    let (first, second) = (top + px(18.0), top + px(36.0));
 
-    let mut right = geometry.width - px(14.0);
-    if let Some(percent) = row.percent {
-        let battery = gfx.battery_brush(percent, row.is_charging(), false, scale, ink)?;
-        right -= battery.width;
-        put(&battery, right, middle, shown)?;
-        right -= px(6.0);
-    }
+    // Icons differ in width, so each is centred in a fixed slot.
+    let symbol = gfx.accessory_glyph_brush(icon(row.kind), row.percent, scale * 1.15, ink)?;
+    let slot = left + (px(20.0) - symbol.width) / 2.0;
+    put(&symbol, slot, first, shown)?;
     let level = row
         .percent
         .map_or_else(|| "—".to_owned(), |percent| format!("{percent}%"));
-    let level = gfx.text_brush_sized(&level, scale, 13.0, true, ink)?;
-    right -= level.width;
-    put(&level, right, middle, shown)?;
-
-    let left = px(44.0);
-    let room = (right - px(10.0) - left).max(px(1.0));
+    let level = gfx.text_brush_sized(&level, scale, 20.0, true, ink)?;
+    put(&level, right - level.width, first, shown)?;
+    let after_icon = px(44.0);
+    let room = (right - level.width - px(10.0) - after_icon).max(px(1.0));
     let name = gfx.text_brush_fitted(&row.name, scale, 13.0, true, ink, room)?;
-    put(&name, left, middle - px(8.0), 1.0)?;
-    let details = row.details(strings::text());
-    let details = gfx.text_brush_fitted(&details, scale, 11.0, false, ink, room)?;
-    put(&details, left, middle + px(9.0), 0.6)
+    put(&name, after_icon, first, 1.0)?;
+
+    let mut room = right - after_icon;
+    if let Some(measured) = row.measured(text) {
+        let measured = gfx.text_brush_sized(&measured, scale, 11.0, false, ink)?;
+        put(&measured, right - measured.width, second, 0.6)?;
+        room -= measured.width + px(10.0);
+    }
+    let details = row.details(text);
+    let details = gfx.text_brush_fitted(&details, scale, 11.0, false, ink, room.max(px(1.0)))?;
+    put(&details, after_icon, second, 0.6)?;
+
+    let bar = gfx.level_bar_brush(row.percent, row.is_charging(), right - left, scale, ink)?;
+    put(&bar, left, top + px(51.0), shown)
 }
 
 #[cfg(test)]
@@ -210,6 +239,8 @@ pub(super) fn sample() -> Vec<Row> {
         link,
         charging,
         held,
+        measured_at: (link == Link::Receiver).then_some(1000),
+        minutes: None,
     };
     let (bluetooth, receiver) = (Link::Bluetooth, Link::Receiver);
     vec![
@@ -229,6 +260,7 @@ pub(super) fn sample() -> Vec<Row> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use muelle_shell::accessories::Device;
 
     #[test]
     fn details_tell_the_connection_and_only_what_is_known() {
@@ -255,12 +287,50 @@ mod tests {
             right: left + 60.0,
         };
         let middle = card_span(icons(970.0), 1920.0, 1.0);
-        assert_eq!((middle.left, middle.right), (860.0, 1140.0));
+        assert_eq!((middle.left, middle.right), (830.0, 1170.0));
         assert_eq!(card_span(icons(1850.0), 1920.0, 1.0).right, 1912.0);
         assert_eq!(card_span(icons(0.0), 1920.0, 1.0).left, 8.0);
         // The screen is narrower than the card.
         let narrow = card_span(icons(0.0), 400.0, 2.0);
         assert_eq!((narrow.left, narrow.right), (16.0, 384.0));
+    }
+
+    #[test]
+    fn a_reading_tells_its_age_only_while_the_card_is_open() {
+        let device = |measured_at| Device {
+            id: "a".into(),
+            name: "Mouse".into(),
+            kind: Kind::Mouse,
+            percent: Some(50),
+            conflicting: false,
+            active_audio: false,
+            link: Link::Receiver,
+            charging: None,
+            held: false,
+            measured_at,
+        };
+        let measured = |at, now| {
+            let snapshot = Snapshot {
+                state: State::Ready,
+                devices: vec![device(at)],
+                received_at: None,
+            };
+            let mut rows = rows(&snapshot);
+            set_ages(&mut rows, now);
+            rows[0].measured(strings::text())
+        };
+        let text = strings::text();
+        let just_now = Some(text.accessory_measured_now.to_owned());
+        assert_eq!(measured(Some(1000), Some(1059)), just_now);
+        // The clock was set back.
+        assert_eq!(measured(Some(1000), Some(10)), just_now);
+        assert_eq!(
+            measured(Some(1000), Some(1200)),
+            Some(text.accessory_measured.replace("{minutes}", "3"))
+        );
+        assert_eq!(measured(Some(1000), None), None);
+        // Bluetooth does not tell when it was measured.
+        assert_eq!(measured(None, Some(1200)), None);
     }
 
     #[test]

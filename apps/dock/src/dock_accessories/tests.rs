@@ -43,6 +43,7 @@ fn connected(count: usize) -> Snapshot {
                 link: Link::Bluetooth,
                 charging: None,
                 held: false,
+                measured_at: None,
             })
             .collect(),
         received_at: None,

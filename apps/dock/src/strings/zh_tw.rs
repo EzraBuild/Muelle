@@ -25,6 +25,8 @@ pub(super) const TEXT: Strings = Strings {
     accessory_receiver: "USB 接收器",
     accessory_charging: "充電中",
     accessory_held: "沒有回應",
+    accessory_measured: "{minutes} 分鐘前測量",
+    accessory_measured_now: "剛剛測量",
     usage_title: "AI 用量",
     usage_session: "會話",
     usage_weekly: "每週",

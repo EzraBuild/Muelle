@@ -70,6 +70,8 @@ pub(super) const TEXT: Strings = Strings {
     accessory_receiver: "گیرندهٔ USB",
     accessory_charging: "در حال شارژ",
     accessory_held: "پاسخ نمی‌دهد",
+    accessory_measured: "{minutes} دقیقه پیش سنجیده شد",
+    accessory_measured_now: "همین حالا سنجیده شد",
     usage_title: "مصرف هوش مصنوعی",
     usage_session: "نشست",
     usage_weekly: "هفتگی",

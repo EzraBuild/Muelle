@@ -1063,6 +1063,9 @@ impl MenuBar {
         }
         look.notice = self.notice.clone();
         look.panel = self.panel;
+        // Here, so a copy ages the rows for its own card.
+        let now = (look.panel == Some(Island::Accessories)).then(muelle_shell::accessories::now);
+        super::accessory_panel::set_ages(&mut look.accessory_rows, now);
         if look.panel != Some(Island::Usage) {
             self.usage_scroll = 0.0;
         }

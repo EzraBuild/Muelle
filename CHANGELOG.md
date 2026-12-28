@@ -13,18 +13,20 @@ copia la sección de la versión que se publica a la release de GitHub.
 - The desktop date takes its new place, color and letters at once when another
   setting changes with it, instead of up to a minute later.
 - Click the accessory battery in the menu bar for a card with every accessory:
-  its name, level, connection and, if it tells, whether it charges. One that no
-  longer answers shows its last level dimmed. Settings → Menu bar can also show
-  them as capsules with a level bar (#278).
+  its name, level, connection and, over a USB receiver, when it was measured and
+  whether it charges. One that no longer answers shows its last level dimmed. Settings → Menu bar can also show
+  them as capsules with a level bar. Both are green, yellow from 40% and red
+  from 20%, also while charging (#278).
 
 ### Español
 
 - La fecha del escritorio cambia de sitio, color y letra al momento cuando se
   cambia junto con otro ajuste, y no hasta un minuto después.
 - Haz clic en la batería de accesorios de la barra superior para ver una tarjeta
-  con todos: su nombre, nivel, conexión y, si lo indica, si se está cargando. El
-  que ya no responde muestra atenuado su último nivel. En Ajustes → Barra superior
-  también se pueden ver como cápsulas con una barra de nivel (#278).
+  con todos: su nombre, nivel, conexión y, con receptor USB, cuándo se midió y si
+  se está cargando. El que ya no responde muestra atenuado su último nivel. En Ajustes → Barra superior
+  también se pueden ver como cápsulas con una barra de nivel. Ambas van en verde,
+  amarillo desde el 40 % y rojo desde el 20 %, también al cargarse (#278).
 
 ## [0.1.55]
 

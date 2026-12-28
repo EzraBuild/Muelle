@@ -7,15 +7,21 @@ porcentaje junto al idioma y la batería del equipo. Sin accesorios conectados n
 se reserva espacio. Los indicadores conservan la tipografía, colores y escala de
 la barra.
 
-Un clic en cualquiera abre una tarjeta con todos los accesorios: nombre, nivel,
-conexión (Bluetooth o receptor USB) y si se carga. Muestra lo que el lector ya
+Un clic en cualquiera abre una tarjeta con los accesorios, hasta siete: nombre,
+nivel, conexión (Bluetooth o receptor USB), cuándo se midió y si se carga. Muestra lo que el lector ya
 tiene: abrirla no consulta nada. La carga solo se indica con los receptores USB
-que la dan; por Bluetooth el lector solo obtiene el nivel. Un accesorio que deja
+que la dan; por Bluetooth el lector solo obtiene el nivel, sin saber cuándo se
+midió. Los minutos avanzan con el reloj de la barra, sin otro temporizador. Un accesorio que deja
 de responder se atenúa y muestra su última lectura.
 
 `menuBarAccessoryCapsules` (desactivada por defecto) los muestra como cápsulas: una
-por dispositivo, hasta cuatro, con su icono y una barra de nivel, roja desde el 20 %.
-La tarjeta los lista todos.
+por dispositivo, hasta cuatro, con su icono y una barra de nivel, y un rayo mientras
+se carga. La tarjeta lista los demás.
+
+El icono y el nivel, en la cápsula y en la tarjeta, van en verde, amarillo desde el
+40 % y rojo desde el 20 %, también durante la carga. El nombre sale del VID/PID si
+identifica el modelo; los receptores Logitech y Compx sirven a varios y quedan con
+un nombre genérico.
 
 ## Datos y compatibilidad
 
@@ -32,7 +38,7 @@ no se presentan porcentajes anteriores como actuales.
 Para USB solo se abre la colección de fabricante del VID/PID autorizado, después
 de comprobar identidad, usage y longitudes de informe. No hay conexiones GATT,
 búsqueda de vecinos ni consultas a receptores desconocidos. No se conoce la carga del estuche, valores por
-auricular o el instante de medición física. `accessoryBattery` guarda la opción;
+auricular o, por Bluetooth, el instante de medición física. `accessoryBattery` guarda la opción;
 si falta en un archivo existente, vale `false`. La selección antigua
 `accessoryPins` se ignora: los dispositivos se eligen automáticamente.
 

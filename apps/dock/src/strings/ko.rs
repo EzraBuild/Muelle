@@ -70,6 +70,8 @@ pub(super) const TEXT: Strings = Strings {
     accessory_receiver: "USB 수신기",
     accessory_charging: "충전 중",
     accessory_held: "응답 없음",
+    accessory_measured: "{minutes}분 전 측정",
+    accessory_measured_now: "방금 측정",
     usage_title: "AI 사용량",
     usage_session: "세션",
     usage_weekly: "주간",

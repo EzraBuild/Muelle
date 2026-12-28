@@ -403,7 +403,7 @@ impl Sources {
                     diagnostic = Some("USB accessory query recovered".into());
                 }
                 entry.failures = 0;
-                let model = protocol::profile_path(&response.path).map(|profile| profile.model);
+                let profile = protocol::profile_path(&response.path);
                 entry.devices = readings
                     .into_iter()
                     .map(|reading| Held {
@@ -415,16 +415,18 @@ impl Sources {
                             } else {
                                 format!("{}/{}", entry.id, reading.slot)
                             },
-                            name: match (model, reading.kind) {
-                                (Some(Model::Compx | Model::CompxSplit), _) => {
-                                    "Compx 2.4 GHz mouse".into()
-                                }
-                                (Some(Model::Razer), _) => "Razer wireless mouse".into(),
-                                (Some(Model::Yichip), Kind::Keyboard) => "2.4 GHz keyboard".into(),
-                                (Some(Model::Yichip), _) => "2.4 GHz mouse".into(),
-                                (_, Kind::Mouse | Kind::Keyboard) => "Logitech HID++".into(),
-                                (_, Kind::Headset) => "Wireless headset".into(),
-                            },
+                            name: profile
+                                .and_then(|profile| profile.name(reading.kind))
+                                .unwrap_or(
+                                    match (profile.map(|profile| profile.model), reading.kind) {
+                                        (Some(Model::Compx), _) => "Compx 2.4 GHz mouse",
+                                        (Some(Model::Yichip), _) => "2.4 GHz mouse",
+                                        (_, Kind::Mouse) => "Logitech mouse",
+                                        (_, Kind::Keyboard) => "Logitech keyboard",
+                                        (_, Kind::Headset) => "Wireless headset",
+                                    },
+                                )
+                                .into(),
                             kind: reading.kind,
                             percent: reading.percent,
                             conflicting: false,
@@ -432,6 +434,7 @@ impl Sources {
                             link: Link::Receiver,
                             charging: reading.charging,
                             held: false,
+                            measured_at: Some(muelle_shell::accessories::now()),
                         },
                     })
                     .collect();
@@ -709,6 +712,47 @@ mod tests {
         assert!(!sources.entries.contains_key(&key));
         assert_eq!(sources.entries.len(), 1);
     }
+    #[test]
+    fn an_accessory_is_named_only_when_its_usb_id_tells_which_it_is() {
+        for (hardware, kind, name) in [
+            ("vid_046d&pid_0ac4&mi_03", Kind::Headset, "Logitech G535"),
+            (
+                "vid_1532&pid_00c5&mi_00",
+                Kind::Mouse,
+                "Razer DeathAdder V3 HyperSpeed",
+            ),
+            (
+                "vid_3151&pid_5026&mi_02",
+                Kind::Keyboard,
+                "Attack Shark X68 PRO HE",
+            ),
+            ("vid_3151&pid_5026&mi_02", Kind::Mouse, "2.4 GHz mouse"),
+            ("vid_046d&pid_c53f&mi_02", Kind::Mouse, "Logitech mouse"),
+            (
+                "vid_3554&pid_f5d5&mi_01",
+                Kind::Mouse,
+                "Compx 2.4 GHz mouse",
+            ),
+        ] {
+            let path = format!(r"\\?\hid#{hardware}#instance");
+            let key = protocol::receiver_key(&path).unwrap_or_default();
+            let mut sources = Sources::default();
+            sources.add(path, "accessory".into());
+            sources.complete(Completed {
+                generation: sources.entries[&key].generation,
+                path: key,
+                result: Ok(vec![Reading {
+                    slot: 1,
+                    kind,
+                    percent: Some(50),
+                    charging: None,
+                }]),
+            });
+            let shown = sources.devices().next().map(|device| &*device.name);
+            assert_eq!(shown, Some(name));
+        }
+    }
+
     #[test]
     fn hotplug_noise_does_not_override_rate_limits_and_removal_clears_readings() {
         let path = r"\\?\hid#vid_1038&pid_22a1&mi_03#instance";

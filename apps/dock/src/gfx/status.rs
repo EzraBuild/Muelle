@@ -12,8 +12,11 @@ mod network_glyph {
 
 const BATTERY_CRITICAL_PERCENT: u8 = 6;
 
-/// An accessory's level bar is red from here down, as in the Dock's card.
+/// An accessory is red from here down, as in the Dock's card.
 const ACCESSORY_LOW_PERCENT: u8 = 20;
+
+/// And yellow from here down, in time to charge it.
+const ACCESSORY_MEDIUM_PERCENT: u8 = 40;
 
 const BATTERY_CHARGING_COLOR: D2D1_COLOR_F = rgb(0.20, 0.78, 0.35, 1.0);
 
@@ -31,6 +34,59 @@ fn battery_fill_color(percent: u8, charging: bool, saver: bool, ink: Ink) -> D2D
     } else {
         ink.color()
     }
+}
+
+/// An accessory's color, which keeps telling its level while it charges.
+/// Darker on a light bar, where the bright ones are hard to see.
+fn accessory_color(percent: u8, ink: Ink) -> D2D1_COLOR_F {
+    match (percent, ink) {
+        (..=ACCESSORY_LOW_PERCENT, Ink::Light) => BATTERY_CRITICAL_COLOR,
+        (..=ACCESSORY_LOW_PERCENT, Ink::Dark) => rgb(0.82, 0.13, 0.11, 1.0),
+        (..=ACCESSORY_MEDIUM_PERCENT, Ink::Light) => rgb(1.0, 0.80, 0.0, 1.0),
+        (..=ACCESSORY_MEDIUM_PERCENT, Ink::Dark) => rgb(0.66, 0.45, 0.0, 1.0),
+        (_, Ink::Light) => BATTERY_CHARGING_COLOR,
+        (_, Ink::Dark) => rgb(0.09, 0.52, 0.21, 1.0),
+    }
+}
+
+/// A charging bolt around `center`, with a clear gap cut around it so it reads
+/// over the level.
+fn draw_bolt(
+    dc: &ID2D1DeviceContext,
+    center: Vector2,
+    height: f32,
+    stroke: f32,
+    ink: Ink,
+) -> Result<()> {
+    let width = height * 0.6;
+    let at = |x: f32, y: f32| Vector2 {
+        X: center.X + (x - 0.5) * width,
+        Y: center.Y + (y - 0.5) * height,
+    };
+    // SAFETY: The geometry, sink and brushes live for the drawing calls.
+    unsafe {
+        let bolt = dc.GetFactory()?.CreatePathGeometry()?;
+        let sink = bolt.Open()?;
+        sink.BeginFigure(at(0.62, 0.0), D2D1_FIGURE_BEGIN_FILLED);
+        for (x, y) in [
+            (0.08, 0.58),
+            (0.46, 0.58),
+            (0.36, 1.0),
+            (0.92, 0.40),
+            (0.54, 0.40),
+        ] {
+            sink.AddLine(at(x, y));
+        }
+        sink.EndFigure(D2D1_FIGURE_END_CLOSED);
+        sink.Close()?;
+        let clear = dc.CreateSolidColorBrush(&TRANSPARENT, None)?;
+        dc.SetPrimitiveBlend(D2D1_PRIMITIVE_BLEND_COPY);
+        dc.DrawGeometry(&bolt, &clear, 2.0 * stroke, None);
+        dc.SetPrimitiveBlend(D2D1_PRIMITIVE_BLEND_SOURCE_OVER);
+        let ink = dc.CreateSolidColorBrush(&ink.color(), None)?;
+        dc.FillGeometry(&bolt, &ink, None);
+    }
+    Ok(())
 }
 
 impl Gfx {
@@ -183,6 +239,27 @@ impl Gfx {
     /// in a square. Layers are drawn in order with their opacity, so a dim full
     /// Wi-Fi fan can sit behind the bars actually received.
     pub fn glyph_brush(&self, layers: &[(char, f32)], scale: f32, ink: Ink) -> Result<LabelBrush> {
+        self.glyph_brush_in(layers, scale, ink.color())
+    }
+
+    /// An accessory's symbol, in the color of its level when that is known.
+    pub fn accessory_glyph_brush(
+        &self,
+        glyph: char,
+        percent: Option<u8>,
+        scale: f32,
+        ink: Ink,
+    ) -> Result<LabelBrush> {
+        let color = percent.map_or_else(|| ink.color(), |percent| accessory_color(percent, ink));
+        self.glyph_brush_in(&[(glyph, 1.0)], scale, color)
+    }
+
+    fn glyph_brush_in(
+        &self,
+        layers: &[(char, f32)],
+        scale: f32,
+        color: D2D1_COLOR_F,
+    ) -> Result<LabelBrush> {
         let side = (18.0 * scale).round();
         // SAFETY: The format lives for the drawing below.
         let format = unsafe {
@@ -208,7 +285,7 @@ impl Gfx {
             };
             // SAFETY: The brush, format and text live for each drawing call.
             unsafe {
-                let ink = dc.CreateSolidColorBrush(&ink.color(), None)?;
+                let ink = dc.CreateSolidColorBrush(&color, None)?;
                 for &(glyph, opacity) in layers {
                     let mut units = [0u16; 2];
                     let text = glyph.encode_utf16(&mut units);
@@ -451,28 +528,30 @@ impl Gfx {
         })
     }
 
-    /// Battery outline filled to `percent`, matching Windows 11 status colors:
-    /// green while charging, red when critically low (<= 6%), orange on energy
-    /// saver, and the bar ink otherwise.
-    /// An accessory's level as a plain bar.
+    /// An accessory's level as a plain bar `width` pixels wide, empty when
+    /// unknown, with a bolt over it while charging.
     pub fn level_bar_brush(
         &self,
-        percent: u8,
+        percent: Option<u8>,
         charging: bool,
+        width: f32,
         scale: f32,
         ink: Ink,
     ) -> Result<LabelBrush> {
-        let (width, height) = ((24.0 * scale).round(), (5.0 * scale).round());
+        let (width, thick) = (width.round(), (5.0 * scale).round());
+        // Room for the bolt, with the bar on whole pixels.
+        let top = (4.0 * scale).round();
+        let height = thick + 2.0 * top;
         let brush = self.draw(width as u32, height as u32, |dc| {
             let bar = |right: f32| D2D1_ROUNDED_RECT {
                 rect: D2D_RECT_F {
                     left: 0.0,
-                    top: 0.0,
+                    top,
                     right,
-                    bottom: height,
+                    bottom: top + thick,
                 },
-                radiusX: height / 2.0,
-                radiusY: height / 2.0,
+                radiusX: thick / 2.0,
+                radiusY: thick / 2.0,
             };
             // SAFETY: The brushes live for the drawing calls.
             unsafe {
@@ -482,19 +561,19 @@ impl Gfx {
                 };
                 let track = dc.CreateSolidColorBrush(&empty, None)?;
                 dc.FillRoundedRectangle(&bar(width), &track);
-                if percent > 0 {
-                    let color = if charging {
-                        BATTERY_CHARGING_COLOR
-                    } else if percent <= ACCESSORY_LOW_PERCENT {
-                        BATTERY_CRITICAL_COLOR
-                    } else {
-                        ink.color()
-                    };
-                    let fill = dc.CreateSolidColorBrush(&color, None)?;
+                if let Some(percent) = percent.filter(|percent| *percent > 0) {
+                    let fill = dc.CreateSolidColorBrush(&accessory_color(percent, ink), None)?;
                     // Never narrower than its round ends.
-                    let level = (width * f32::from(percent.min(100)) / 100.0).max(height);
+                    let level = (width * f32::from(percent.min(100)) / 100.0).max(thick);
                     dc.FillRoundedRectangle(&bar(level), &fill);
                 }
+            }
+            if charging {
+                let center = Vector2 {
+                    X: width / 2.0,
+                    Y: height / 2.0,
+                };
+                draw_bolt(dc, center, height, scale.max(1.0), ink)?;
             }
             Ok(())
         })?;
@@ -505,6 +584,9 @@ impl Gfx {
         })
     }
 
+    /// Battery outline filled to `percent`, matching Windows 11 status colors:
+    /// green while charging, red when critically low (<= 6%), orange on energy
+    /// saver, and the bar ink otherwise.
     pub fn battery_brush(
         &self,
         percent: u8,
@@ -566,37 +648,14 @@ impl Gfx {
                     },
                     &fill,
                 );
-                if charging {
-                    // A bolt over the middle of the body, as on a Mac, with a
-                    // clear gap cut around it so it reads over the level.
-                    let bolt = dc.GetFactory()?.CreatePathGeometry()?;
-                    let sink = bolt.Open()?;
-                    let (bolt_width, bolt_height) = (height * 0.62, height * 1.04);
-                    let left = (body_right - bolt_width) / 2.0;
-                    let top = (height - bolt_height) / 2.0;
-                    let at = |x: f32, y: f32| Vector2 {
-                        X: left + x * bolt_width,
-                        Y: top + y * bolt_height,
-                    };
-                    sink.BeginFigure(at(0.62, 0.0), D2D1_FIGURE_BEGIN_FILLED);
-                    for (x, y) in [
-                        (0.08, 0.58),
-                        (0.46, 0.58),
-                        (0.36, 1.0),
-                        (0.92, 0.40),
-                        (0.54, 0.40),
-                    ] {
-                        sink.AddLine(at(x, y));
-                    }
-                    sink.EndFigure(D2D1_FIGURE_END_CLOSED);
-                    sink.Close()?;
-                    let clear = dc.CreateSolidColorBrush(&TRANSPARENT, None)?;
-                    dc.SetPrimitiveBlend(D2D1_PRIMITIVE_BLEND_COPY);
-                    dc.DrawGeometry(&bolt, &clear, 2.0 * stroke, None);
-                    dc.SetPrimitiveBlend(D2D1_PRIMITIVE_BLEND_SOURCE_OVER);
-                    let ink = dc.CreateSolidColorBrush(&ink.color(), None)?;
-                    dc.FillGeometry(&bolt, &ink, None);
-                }
+            }
+            if charging {
+                // Over the middle of the body, as on a Mac.
+                let center = Vector2 {
+                    X: body_right / 2.0,
+                    Y: height / 2.0,
+                };
+                draw_bolt(dc, center, height * 1.04, stroke, ink)?;
             }
             Ok(())
         })?;
@@ -611,6 +670,17 @@ impl Gfx {
 #[cfg(test)]
 mod battery_color_tests {
     use super::*;
+
+    #[test]
+    fn accessory_color_changes_at_40_and_20_percent() {
+        for ink in [Ink::Light, Ink::Dark] {
+            let [red, yellow, green] = [20, 40, 41].map(|percent| accessory_color(percent, ink));
+            assert!(red != yellow && yellow != green && red != green);
+            assert_eq!(accessory_color(0, ink), red);
+            assert_eq!(accessory_color(21, ink), yellow);
+            assert_eq!(accessory_color(100, ink), green);
+        }
+    }
 
     #[test]
     fn battery_color_follows_windows_11_priority_and_thresholds() {
