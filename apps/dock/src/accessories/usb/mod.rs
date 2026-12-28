@@ -169,6 +169,7 @@ fn decode_response(output: &[u8], paths: &[String]) -> Result<Vec<Reading>> {
         readings.len() <= 6
             && readings.iter().all(|r| slots.insert(r.slot)
                 && r.percent.is_none_or(|n| n <= 100)
+                && r.name.as_deref().is_none_or(protocol::valid_name)
                 && match profile.model {
                     Model::Logitech => (1..=profile.slots).contains(&r.slot),
                     Model::Compx | Model::CompxSplit | Model::Razer => {
@@ -415,18 +416,16 @@ impl Sources {
                             } else {
                                 format!("{}/{}", entry.id, reading.slot)
                             },
-                            name: profile
-                                .and_then(|profile| profile.name(reading.kind))
-                                .unwrap_or(
-                                    match (profile.map(|profile| profile.model), reading.kind) {
-                                        (Some(Model::Compx), _) => "Compx 2.4 GHz mouse",
-                                        (Some(Model::Yichip), _) => "2.4 GHz mouse",
-                                        (_, Kind::Mouse) => "Logitech mouse",
-                                        (_, Kind::Keyboard) => "Logitech keyboard",
-                                        (_, Kind::Headset) => "Wireless headset",
-                                    },
-                                )
-                                .into(),
+                            name: reading
+                                .name
+                                .or_else(|| known_name(&previous, reading.slot, reading.kind))
+                                .unwrap_or_else(|| {
+                                    let model = profile.map(|profile| profile.model);
+                                    profile
+                                        .and_then(|profile| profile.name(reading.kind))
+                                        .unwrap_or(generic_name(model, reading.kind))
+                                        .into()
+                                }),
                             kind: reading.kind,
                             percent: reading.percent,
                             conflicting: false,
@@ -478,6 +477,22 @@ impl Sources {
             .flat_map(|entry| entry.devices.iter().map(|held| &held.device))
     }
 }
+/// The name a device last gave, for a query in which it did not answer.
+fn known_name(previous: &[Held], slot: u8, kind: Kind) -> Option<String> {
+    previous
+        .iter()
+        .find(|held| held.slot == slot && held.device.kind == kind)
+        .map(|held| held.device.name.clone())
+}
+fn generic_name(model: Option<Model>, kind: Kind) -> &'static str {
+    match (model, kind) {
+        (Some(Model::Compx), _) => "Compx 2.4 GHz mouse",
+        (Some(Model::Yichip), _) => "2.4 GHz mouse",
+        (_, Kind::Mouse) => "Logitech mouse",
+        (_, Kind::Keyboard) => "Logitech keyboard",
+        (_, Kind::Headset) => "Wireless headset",
+    }
+}
 fn retry_delay(failures: u8) -> Duration {
     if failures == 0 {
         INTERVAL
@@ -506,6 +521,7 @@ mod tests {
             kind: Kind::Mouse,
             percent: Some(90),
             charging: None,
+            name: None,
         };
         assert_eq!(
             decode_response(&encode(Ok(vec![reading.clone()]))?, &paths)?,
@@ -544,6 +560,7 @@ mod tests {
             kind: Kind::Headset,
             percent: Some(65),
             charging: None,
+            name: None,
         };
         assert!(sources.complete(done(Ok(vec![reading.clone()]))).is_none());
         let first = sources.complete(done(Err(anyhow::anyhow!("read timed out"))));
@@ -600,6 +617,7 @@ mod tests {
                 kind: Kind::Mouse,
                 percent: Some(90),
                 charging: None,
+                name: None,
             }]),
         });
         assert!(sources.in_flight.is_none());
@@ -623,6 +641,7 @@ mod tests {
                 kind: Kind::Mouse,
                 percent: Some(90),
                 charging: None,
+                name: None,
             }]),
         });
         let next = sources.deadline();
@@ -685,6 +704,7 @@ mod tests {
                 kind: Kind::Mouse,
                 percent: Some(90),
                 charging: None,
+                name: None,
             }]),
         });
         assert_eq!(sources.devices().count(), 0);
@@ -697,6 +717,7 @@ mod tests {
                 kind: Kind::Mouse,
                 percent: Some(90),
                 charging: None,
+                name: None,
             }]),
         });
         assert_eq!(sources.devices().count(), 1);
@@ -746,6 +767,7 @@ mod tests {
                     kind,
                     percent: Some(50),
                     charging: None,
+                    name: None,
                 }]),
             });
             let shown = sources.devices().next().map(|device| &*device.name);
@@ -768,6 +790,7 @@ mod tests {
                 kind: Kind::Headset,
                 percent: Some(0),
                 charging: None,
+                name: None,
             }]),
         });
         let next = sources.deadline();
@@ -800,6 +823,7 @@ mod tests {
             kind: Kind::Mouse,
             percent: Some(90),
             charging: None,
+            name: None,
         };
         let done = |result| Completed {
             path: key.clone(),
@@ -807,7 +831,17 @@ mod tests {
             result,
         };
         let held = |sources: &Sources| sources.devices().next().map(|d| d.held);
+        let named = Reading {
+            name: Some("G305".into()),
+            ..mouse.clone()
+        };
+        sources.complete(done(Ok(vec![named])));
+        // Its name stays when it does not tell it again.
         sources.complete(done(Ok(vec![mouse.clone()])));
+        assert_eq!(
+            sources.devices().next().map(|d| d.name.as_str()),
+            Some("G305")
+        );
         assert_eq!(held(&sources), Some(false));
         // Asleep: the receiver answers, the mouse does not.
         sources.complete(done(Ok(Vec::new())));
@@ -883,6 +917,7 @@ mod tests {
                 kind: Kind::Mouse,
                 percent: Some(50),
                 charging: None,
+                name: None,
             }]),
         });
         assert_eq!(sources.devices().count(), 0);
@@ -910,6 +945,7 @@ mod tests {
             kind: Kind::Mouse,
             percent: Some(82),
             charging: None,
+            name: None,
         };
         assert_eq!(
             decode_response(
@@ -967,6 +1003,7 @@ mod tests {
             kind: Kind::Keyboard,
             percent: Some(73),
             charging: None,
+            name: None,
         };
         assert_eq!(
             decode_response(
@@ -983,6 +1020,7 @@ mod tests {
             kind: Kind::Headset,
             percent: Some(50),
             charging: None,
+            name: None,
         };
         assert_eq!(
             decode_response(
@@ -998,6 +1036,7 @@ mod tests {
                     kind: Kind::Headset,
                     percent: Some(50),
                     charging: None,
+                    name: None,
                 }]))?,
                 &[g535_path.into()]
             )
@@ -1025,6 +1064,7 @@ mod tests {
             kind: Kind::Mouse,
             percent: Some(100),
             charging: None,
+            name: None,
         };
         assert_eq!(
             decode_response(

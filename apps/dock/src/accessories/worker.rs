@@ -471,16 +471,16 @@ fn snapshot(
         };
         let id = container(info, AEP_CONTAINER)
             .unwrap_or_else(|| info.Id().map(|id| id.to_string()).unwrap_or_default());
-        let Ok(name) = info.Name() else {
-            continue;
-        };
-        let name: String = name
+        let name: String = info
+            .Name()
+            .unwrap_or_default()
             .to_string()
+            .trim()
             .chars()
             .filter(|c| !c.is_control())
             .take(120)
             .collect();
-        if id.is_empty() || id.len() > 512 || name.is_empty() {
+        if id.is_empty() || id.len() > 512 {
             continue;
         }
         let connected = property(info, CONNECTED).and_then(|value| value.GetBoolean().ok());

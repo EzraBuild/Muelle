@@ -154,6 +154,7 @@ impl Snapshot {
 
 pub struct Endpoint {
     pub id: String,
+    /// Empty when Windows has none.
     pub name: String,
     pub kind: Kind,
     pub connected: Option<bool>,
@@ -197,13 +198,21 @@ pub fn assemble(endpoints: Vec<Endpoint>, levels: BTreeMap<String, BTreeSet<u8>>
         devices
             .entry(endpoint.id)
             .and_modify(|old: &mut Device| {
-                if device.name < old.name {
+                if !device.name.is_empty() && (old.name.is_empty() || device.name < old.name) {
                     old.name.clone_from(&device.name);
                 }
             })
             .or_insert(device);
     }
     let mut devices: Vec<_> = devices.into_values().collect();
+    for device in devices.iter_mut().filter(|device| device.name.is_empty()) {
+        device.name = match device.kind {
+            Kind::Mouse => "Bluetooth mouse",
+            Kind::Headset => "Bluetooth headset",
+            Kind::Keyboard => "Bluetooth keyboard",
+        }
+        .into();
+    }
     devices.sort_by(|a, b| (a.kind, &a.id).cmp(&(b.kind, &b.id)));
     devices.truncate(MAX_DEVICES);
     devices
@@ -278,6 +287,18 @@ mod tests {
         );
         assert_eq!(rows.len(), 2);
     }
+    #[test]
+    fn a_nameless_accessory_gets_a_generic_name_unless_another_endpoint_has_one() {
+        let named = |name: &str| Endpoint {
+            name: name.into(),
+            ..endpoint("a", Some(true))
+        };
+        let name = |endpoints| assemble(endpoints, BTreeMap::new()).remove(0).name;
+        assert_eq!(name(vec![named("")]), "Bluetooth mouse");
+        assert_eq!(name(vec![named(""), named("MX Master")]), "MX Master");
+        assert_eq!(name(vec![named("MX Master"), named("")]), "MX Master");
+    }
+
     #[test]
     fn a_receiver_reading_brings_its_own_connection_and_time() {
         let bluetooth = |percent| Device {

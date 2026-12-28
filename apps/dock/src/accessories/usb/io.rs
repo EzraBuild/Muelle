@@ -764,6 +764,10 @@ fn query_slots(wire: &mut impl Wire, slots: u8, nonce: u8) -> Result<Vec<Reading
     {
         return Err(error);
     }
+    // Last, so a device that does not answer never costs a battery level.
+    for reading in &mut found {
+        reading.name = protocol::logitech_name(wire, reading.slot).unwrap_or_default();
+    }
     Ok(found)
 }
 
@@ -818,6 +822,7 @@ mod tests {
                 kind: muelle_shell::accessories::Kind::Mouse,
                 percent: Some(90),
                 charging: Some(false),
+                name: None,
             }]
         );
         receiver.fail = None;

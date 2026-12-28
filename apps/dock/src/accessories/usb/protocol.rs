@@ -395,6 +395,8 @@ pub struct Reading {
     pub kind: Kind,
     pub percent: Option<u8>,
     pub charging: Option<bool>,
+    /// What the accessory calls itself, when it was asked and answered.
+    pub name: Option<String>,
 }
 
 pub trait Wire {
@@ -465,7 +467,34 @@ pub fn logitech(wire: &mut impl Wire, slot: u8, nonce: u8) -> Result<Option<Read
         kind,
         percent,
         charging,
+        name: None,
     }))
+}
+
+/// The longest name accepted from a device.
+pub const MAX_NAME: usize = 48;
+
+/// The model name a device behind a receiver gives, as "MX Master 3".
+pub fn logitech_name(wire: &mut impl Wire, slot: u8) -> Result<Option<String>> {
+    let index = feature(wire, slot, 0x0005)?;
+    if index == 0 {
+        return Ok(None);
+    }
+    let length = usize::from(hidpp_call(wire, slot, index, 0, &[])?[0]).min(MAX_NAME);
+    let mut name = Vec::with_capacity(length);
+    while name.len() < length {
+        // Each answer carries the next letters, 16 in a long report.
+        let part = hidpp_call(wire, slot, index, 1, &[name.len() as u8])?;
+        name.extend(part.into_iter().take(length - name.len()));
+    }
+    Ok(String::from_utf8(name)
+        .map(|name| name.trim().to_owned())
+        .ok()
+        .filter(|name| valid_name(name)))
+}
+
+pub fn valid_name(name: &str) -> bool {
+    (1..=MAX_NAME).contains(&name.len()) && name.bytes().all(|b| (b' '..=b'~').contains(&b))
 }
 
 /// The percentage and whether it is charging, which some tell without a level.
@@ -564,6 +593,7 @@ pub fn logitech_headset(wire: &mut impl Wire, nonce: u8, product: u16) -> Result
         kind: Kind::Headset,
         percent,
         charging,
+        name: None,
     }))
 }
 
@@ -605,6 +635,7 @@ pub fn nova(model: Model, raw: &[u8]) -> Option<Reading> {
         kind: Kind::Headset,
         percent,
         charging: None,
+        name: None,
     })
 }
 
@@ -673,6 +704,7 @@ pub fn compx(wire: &mut impl Wire) -> Result<Option<Reading>> {
             1 => Some(true),
             _ => None,
         },
+        name: None,
     }))
 }
 
@@ -709,6 +741,7 @@ pub fn compx_split(wire: &mut impl Wire) -> Result<Option<Reading>> {
                 kind: Kind::Mouse,
                 percent: Some(reply[6]),
                 charging: None,
+                name: None,
             }))
         }
         other => bail!("unknown Compx split battery status {other:02x}"),
@@ -811,6 +844,7 @@ pub fn razer(wire: &mut impl FeatureWire, product: u16) -> Result<Option<Reading
                         kind: Kind::Mouse,
                         percent: Some(percent),
                         charging: None,
+                        name: None,
                     }));
                 }
                 RAZER_STATUS_TIMEOUT => {
@@ -890,6 +924,7 @@ fn parse_yichip_reply(frame: &[u8], default_kind: Kind) -> YichipReply {
         kind,
         percent: Some(level),
         charging: None,
+        name: None,
     })
 }
 
@@ -1012,6 +1047,7 @@ mod tests {
                 kind: Kind::Headset,
                 percent: Some(0),
                 charging: Some(false),
+                name: None,
             })
         );
         assert!(soc.0.is_empty());
@@ -1029,6 +1065,7 @@ mod tests {
                 kind: Kind::Headset,
                 percent: None,
                 charging: Some(false),
+                name: None,
             })
         );
         assert!(adc.0.is_empty());
@@ -1058,6 +1095,7 @@ mod tests {
                     kind: Kind::Headset,
                     percent: Some(50),
                     charging: Some(charging),
+                    name: None,
                 })
             );
             assert!(mid.0.is_empty());
@@ -1098,9 +1136,38 @@ mod tests {
                 kind: Kind::Mouse,
                 percent: Some(90),
                 charging: Some(false),
+                name: None,
             })
         );
         assert!(wire.0.is_empty());
+        Ok(())
+    }
+
+    #[test]
+    fn logitech_names_come_from_the_device_and_must_be_readable() -> Result<()> {
+        let ask = |length: u8, parts: &[&[u8]]| {
+            let mut steps = vec![
+                (hidpp_request(2, 0, 0, &[0, 5]), vec![3, 0, 0]),
+                (hidpp_request(2, 3, 0, &[]), vec![length]),
+            ];
+            for (index, part) in parts.iter().enumerate() {
+                let offset = index as u8 * 16;
+                steps.push((hidpp_request(2, 3, 1, &[offset]), part.to_vec()));
+            }
+            let mut wire = Script(steps.into());
+            let name = logitech_name(&mut wire, 2)?;
+            assert!(wire.0.is_empty());
+            anyhow::Ok(name)
+        };
+        assert_eq!(
+            ask(26, &[b"Wireless Mouse M", b"X Master 3"])?.as_deref(),
+            Some("Wireless Mouse MX Master 3")
+        );
+        assert_eq!(ask(0, &[])?, None);
+        assert_eq!(ask(3, &[b"   "])?, None);
+        assert_eq!(ask(3, &[&[0xff, 1, 2]])?, None);
+        let mut unnamed = Script([(hidpp_request(2, 0, 0, &[0, 5]), vec![0, 0, 0])].into());
+        assert_eq!(logitech_name(&mut unnamed, 2)?, None);
         Ok(())
     }
 
@@ -1229,6 +1296,7 @@ mod tests {
                 kind: Kind::Mouse,
                 percent: Some(0),
                 charging: Some(false),
+                name: None,
             })
         );
         assert!(wire.0.is_empty());
@@ -1345,6 +1413,7 @@ mod tests {
                     kind: Kind::Mouse,
                     percent: Some(percent),
                     charging: Some(charging),
+                    name: None,
                 })
             );
             assert!(wire.0.is_empty());
@@ -1409,6 +1478,7 @@ mod tests {
                 kind: Kind::Mouse,
                 percent: Some(100),
                 charging: None,
+                name: None,
             })
         );
         assert!(wire.0.is_empty());
@@ -1424,6 +1494,7 @@ mod tests {
                 kind: Kind::Mouse,
                 percent: Some(60),
                 charging: None,
+                name: None,
             })
         );
 
@@ -1515,6 +1586,7 @@ mod tests {
                 kind: Kind::Mouse,
                 percent: Some(80),
                 charging: None,
+                name: None,
             })
         );
         assert_eq!(wire.sent.len(), 2);
@@ -1572,6 +1644,7 @@ mod tests {
                 kind: Kind::Keyboard,
                 percent: Some(73),
                 charging: None,
+                name: None,
             })
         );
         assert_eq!(wire.sent.len(), 2);

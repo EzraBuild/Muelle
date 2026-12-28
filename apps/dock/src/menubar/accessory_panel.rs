@@ -67,6 +67,7 @@ impl Row {
     }
 
     fn measured(&self, text: &Strings) -> Option<String> {
+        self.percent?;
         Some(match self.minutes? {
             0 => text.accessory_measured_now.to_owned(),
             minutes => text
@@ -331,6 +332,12 @@ mod tests {
         assert_eq!(measured(Some(1000), None), None);
         // Bluetooth does not tell when it was measured.
         assert_eq!(measured(None, Some(1200)), None);
+        // Without a level there is nothing measured.
+        let mut unknown = sample().remove(0);
+        set_ages(std::slice::from_mut(&mut unknown), Some(1200));
+        assert!(unknown.measured(text).is_some());
+        unknown.percent = None;
+        assert_eq!(unknown.measured(text), None);
     }
 
     #[test]

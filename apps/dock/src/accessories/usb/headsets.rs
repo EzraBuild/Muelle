@@ -14,6 +14,7 @@ fn reading(percent: Option<u8>) -> Reading {
         kind: Kind::Headset,
         percent,
         charging: None,
+        name: None,
     }
 }
 
