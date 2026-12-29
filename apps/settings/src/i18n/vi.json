@@ -163,6 +163,8 @@
   "menuBarClockDay": "Thứ và giờ",
   "menuBarClockTime": "Chỉ giờ",
   "menuBarIslandAiNoticesHint": "Thông báo khi Claude Code hoàn tất hoặc cần bạn trả lời, chỉ hiện khi bạn đang ở ứng dụng khác kèm nút mở nhanh. Khi bật sẽ thêm hook của Muelle vào cài đặt Claude Code (có giữ bản sao lưu); khi tắt sẽ gỡ bỏ.",
+  "menuBarIslandAiNoticesSound": "Play a sound",
+  "menuBarIslandAiNoticesSoundHint": "One when Claude finishes, another when it needs you. Silent in Do Not Disturb.",
   "menuBarShelf": "Kệ thả file",
   "menuBarShelfHint": "Thả file vào Island để lưu tạm bản sao, rồi kéo sang bất kỳ ứng dụng nào. Tối đa 512 MB mỗi file và 2 GB tổng cộng; tự xóa khi thoát Muelle.",
   "musicVisualizer": "Sóng nhạc",
@@ -569,5 +571,11 @@
   "dateAlignHint": "The edge that stays in place when the day changes.",
   "dateLocked": "Lock in place",
   "dateLockedHint": "It cannot be moved, and clicks reach the icons under it.",
-  "dateReset": "Original position"
+  "dateReset": "Original position",
+  "whatsNewBadge": "New",
+  "whatsNewDismiss": "Dismiss",
+  "whatsNewNext": "Next feature",
+  "whatsNewCustomMascotTitle": "Create your mascot",
+  "whatsNewCustomMascotBody": "Design your own AI pixel pet for your Dock.",
+  "whatsNewCustomMascotCta": "Try it"
 }
