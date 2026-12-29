@@ -631,4 +631,3 @@ export const rebuildSearchIndex = () => invoke<void>("rebuild_search_index");
 export const clearSearchHistory = () => invoke<void>("clear_search_history");
 /** The section Settings was started to show, if any. */
 export const initialSection = () => invoke<string | null>("initial_section");
-```[cite: 36]
