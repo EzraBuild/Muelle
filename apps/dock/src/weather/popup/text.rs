@@ -153,6 +153,16 @@ pub fn text(language: Language) -> Text {
           "Mưa",
           "Ngoại tuyến",
       ],
+        Language::It => [
+            "Prossime ore",
+            "Prossimi giorni",
+            "Oggi",
+            "Ora",
+            "Percepita",
+            "Vento",
+            "Pioggia",
+            "Offline",
+        ],
         _ => [
             "Next hours",
             "Next days",
@@ -179,6 +189,7 @@ pub fn text(language: Language) -> Text {
         Language::Fa => "ساعتی",
         Language::Tr => "Saatlik",
         Language::Vi => "Theo giờ",
+        Language::It => "Ogni ora",
         _ => "Hourly",
     };
     Text {

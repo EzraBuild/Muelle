@@ -11,6 +11,7 @@ import ru from "../../../apps/settings/src/i18n/ru.json";
 import ko from "../../../apps/settings/src/i18n/ko.json";
 import tr from "../../../apps/settings/src/i18n/tr.json";
 import vi from "../../../apps/settings/src/i18n/vi.json";
+import it from "../../../apps/settings/src/i18n/it.json";
 import { site } from "./site";
 
 export const settingsLanguages = [
@@ -27,6 +28,7 @@ export const settingsLanguages = [
   { value: "ko", label: "한국어" },
   { value: "tr", label: "Türkçe" },
   { value: "vi", label: "Tiếng Việt" },
+  { value: "it", label: "Italiano" },
 ] as const;
 
 /** Only demo-specific text lives here; app labels come from the real catalogs. */
@@ -169,6 +171,11 @@ export const settingsText = {
     "Cài đặt Muelle",
     "Bạn cũng có thể nhấp chuột phải vào Start, Tải xuống hoặc Thùng rác trong Muelle và chọn Gỡ khỏi Dock.",
     "Chỉ là giá trị minh họa; khả năng hỗ trợ tùy thuộc vào thiết bị.",
+  it: preview(
+    it,
+    "Impostazioni di Muelle",
+    "Puoi anche fare clic con il pulsante destro su Start, Download o Cestino in Muelle e scegliere Rimuovi dal Dock.",
+    "Solo valori di esempio; la compatibilità dipende dal dispositivo.",
   ),
 };
 

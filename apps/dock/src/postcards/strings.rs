@@ -13,6 +13,7 @@ mod es;
 mod fa;
 mod fr;
 mod hi;
+mod it;
 mod ko;
 mod pt;
 mod ru;
@@ -42,6 +43,7 @@ pub fn album() -> &'static str {
         Language::Fa => "کارت‌پستال‌ها",
         Language::Fr => "Cartes postales",
         Language::Hi => "पोस्टकार्ड",
+        Language::It => "Cartoline",
         Language::Ko => "엽서",
         Language::Pt => "Cartões-postais",
         Language::Ru => "Открытки",
@@ -61,6 +63,7 @@ fn of(language: Language) -> &'static Texts {
         Language::Fa => &fa::TEXT,
         Language::Fr => &fr::TEXT,
         Language::Hi => &hi::TEXT,
+        Language::It => &it::TEXT,
         Language::Ko => &ko::TEXT,
         Language::Pt => &pt::TEXT,
         Language::Ru => &ru::TEXT,
@@ -95,6 +98,7 @@ pub const LANGUAGES: [Language; 15] = [
     Language::Fa,
     Language::Fr,
     Language::Hi,
+    Language::It,
     Language::Ko,
     Language::Pt,
     Language::Ru,
