@@ -28,6 +28,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
       - name: Rust cache
         uses: Swatinem/rust-cache@v2
 
@@ -42,7 +45,7 @@ jobs:
             git add apps/settings/src/i18n/vi.json
             git diff --cached --quiet || (git commit -m "chore(i18n): auto-translate missing vi.json keys" && git push origin vi)
           }
-          
+
       - name: Auto-translate README to Vietnamese
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -54,7 +57,7 @@ jobs:
             git add README.vi.md
             git diff --cached --quiet || (git commit -m "docs(vi): auto-translate README.vi.md" && git push origin vi)
           }
-      
+
       - name: Install settings dependencies
         working-directory: apps/settings
         run: pnpm install --ignore-workspace
