@@ -10,7 +10,14 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- The menu bar's volume no longer opens behind quick settings, or another Windows panel,
+  that was still open: that panel closes first, as with the other icons.
+
 ### Español
+
+- El volumen de la barra superior ya no se abre detrás de los ajustes rápidos, u otro
+  panel de Windows, que siguiera abierto: ese panel se cierra antes, como con los demás
+  iconos.
 
 ## [0.1.59]
 
