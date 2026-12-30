@@ -10,7 +10,13 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- The window previews of an app no longer close and open over and over while the
+  pointer rests between its Dock icon and the edge of the screen.
+
 ### Español
+
+- Las vistas previas de las ventanas de una app ya no se cierran y se abren sin parar
+  mientras el puntero está entre su icono del Dock y el borde de la pantalla.
 
 ## [0.1.59]
 
