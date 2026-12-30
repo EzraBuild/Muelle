@@ -62,7 +62,7 @@ pub(super) fn text(format: ClockFormat, seconds: bool) -> String {
         };
     }
     let locale = system::user_locale();
-    let is_vi = matches!(crate::strings::language(), crate::strings::Language::Vi);
+    let is_vi = matches!(crate::strings::language(), muelle_config::Language::Vi);
     let date = if is_vi {
         // SAFETY: `GetLocalTime` returns the current local system time by value.
         let now = unsafe { GetLocalTime() };

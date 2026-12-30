@@ -188,6 +188,8 @@
   "clockTargetApps": "Uygulamalar ve kısayollar",
   "clockTargetAllFiles": "Tüm dosyalar",
   "aiUsageHint": "Kimlik bilgilerini kaydetmeden oturumlarınızı 5 dakikada bir denetler.",
+  "aiUsageBackground": "Arka plan uygulamalarını dahil et",
+  "aiUsageBackgroundHint": "Desteklenen bir uygulama görünür penceresi olmadan arka planda çalışırken kullanımı göstermeye devam eder.",
   "autostart": "Oturum açıldığında Muelle’yi başlat",
   "language": "Dil",
   "languageAuto": "Otomatik",

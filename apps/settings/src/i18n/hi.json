@@ -188,6 +188,8 @@
   "clockTargetApps": "ऐप और शॉर्टकट",
   "clockTargetAllFiles": "सभी फ़ाइलें",
   "aiUsageHint": "हर 5 मिनट में सत्र जाँचता है, लॉगिन जानकारी सहेजे बिना।",
+  "aiUsageBackground": "बैकग्राउंड ऐप्स शामिल करें",
+  "aiUsageBackgroundHint": "जब कोई समर्थित ऐप बिना खुली विंडो के बैकग्राउंड में चल रहा हो, तब भी उपयोग दिखाते रहें।",
   "autostart": "लॉगिन पर Muelle खोलें",
   "language": "भाषा",
   "languageAuto": "स्वचालित",

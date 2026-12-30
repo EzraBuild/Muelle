@@ -188,6 +188,8 @@
   "clockTargetApps": "应用和快捷方式",
   "clockTargetAllFiles": "所有文件",
   "aiUsageHint": "每 5 分钟查询当前会话，不保存凭据。",
+  "aiUsageBackground": "包含后台应用",
+  "aiUsageBackgroundHint": "当受支持的应用在无可见窗口的后台运行时，继续显示用量指示器。",
   "autostart": "登录时打开 Muelle",
   "language": "语言",
   "languageAuto": "自动",

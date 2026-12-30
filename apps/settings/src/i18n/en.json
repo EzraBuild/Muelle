@@ -188,6 +188,8 @@
   "clockTargetApps": "Apps and shortcuts",
   "clockTargetAllFiles": "All files",
   "aiUsageHint": "Checks your sessions every 5 min without saving credentials.",
+  "aiUsageBackground": "Include background apps",
+  "aiUsageBackgroundHint": "Keep showing usage while a supported app runs in the background without a visible window.",
   "autostart": "Open Muelle at login",
   "language": "Language",
   "languageAuto": "Automatic",

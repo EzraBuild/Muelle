@@ -25,7 +25,7 @@ pub struct Face {
 
 impl Face {
     pub fn now(compact: bool) -> Self {
-        let lines = if matches!(crate::strings::language(), crate::strings::Language::Vi) {
+        let lines = if matches!(crate::strings::language(), muelle_config::Language::Vi) {
             system::clock_lines_vi()
         } else {
             system::clock_lines(if compact {

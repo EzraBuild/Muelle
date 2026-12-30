@@ -188,6 +188,8 @@
   "clockTargetApps": "Ứng dụng và lối tắt",
   "clockTargetAllFiles": "Tất cả tệp",
   "aiUsageHint": "Kiểm tra phiên làm việc mỗi 5 phút mà không lưu thông tin đăng nhập.",
+  "aiUsageBackground": "Bao gồm ứng dụng chạy nền",
+  "aiUsageBackgroundHint": "Tiếp tục hiển thị mức dùng khi ứng dụng được hỗ trợ vẫn chạy nền mà không có cửa sổ hiển thị.",
   "autostart": "Mở Muelle khi đăng nhập",
   "language": "Ngôn ngữ",
   "languageAuto": "Tự động",

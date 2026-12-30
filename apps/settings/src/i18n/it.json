@@ -188,6 +188,8 @@
   "clockTargetApps": "App e collegamenti",
   "clockTargetAllFiles": "Tutti i file",
   "aiUsageHint": "Controlla le tue sessioni ogni 5 minuti senza salvare le credenziali.",
+  "aiUsageBackground": "Includi app in background",
+  "aiUsageBackgroundHint": "Continua a mostrare l'utilizzo mentre un'app supportata resta attiva in background senza finestre visibili.",
   "autostart": "Apri Muelle all'accesso",
   "language": "Lingua",
   "languageAuto": "Automatica",

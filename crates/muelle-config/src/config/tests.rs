@@ -730,8 +730,9 @@ fn dock_music_is_opt_in_auto_hides_when_idle_and_keeps_dragged_order() {
 fn dock_usage_is_opt_in_apart_from_the_bar_and_can_go_anywhere() {
     use DockWidget::{Clock, Media, Usage, Weather};
     let read = |json: &str| serde_json::from_str::<Config>(json).unwrap_or_default();
-    // The menu bar's own reader is on by default; the Dock's card is not.
-    assert!(read("{}").ai_usage && !read("{}").dock_usage);
+    // The menu bar's own reader is on by default; the Dock's card and background mode are not.
+    assert!(read("{}").ai_usage && !read("{}").dock_usage && !read("{}").ai_usage_background);
+    assert!(read(r#"{"aiUsageBackground":true}"#).ai_usage_background);
     let all = read(r#"{"dockUsage":true,"dockMusic":true,"dockClock":true}"#);
     assert_eq!(all.dock_widgets(), [Clock, Weather, Media, Usage]);
     let dragged = read(r#"{"dockUsage":true,"dockWidgetOrder":["usage","weather"]}"#);

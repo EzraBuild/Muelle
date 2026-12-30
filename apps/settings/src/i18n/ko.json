@@ -188,6 +188,8 @@
   "clockTargetApps": "앱 및 바로 가기",
   "clockTargetAllFiles": "모든 파일",
   "aiUsageHint": "자격 증명을 저장하지 않고 5분마다 세션을 확인합니다.",
+  "aiUsageBackground": "백그라운드 앱 포함",
+  "aiUsageBackgroundHint": "지원되는 앱이 보이는 창 없이 백그라운드에서 실행 중일 때도 사용량을 계속 표시합니다.",
   "autostart": "로그인 시 Muelle 자동 실행",
   "language": "언어",
   "languageAuto": "자동",

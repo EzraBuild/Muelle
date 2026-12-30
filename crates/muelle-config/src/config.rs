@@ -151,6 +151,9 @@ pub struct Config {
     pub menu_bar_weather: bool,
     /// Show supported AI providers' plan usage in the menu bar.
     pub ai_usage: bool,
+    /// Keep showing AI usage indicators when a supported app continues running
+    /// in the background without a visible window (issue #473). Off by default.
+    pub ai_usage_background: bool,
     /// Show what is playing (title, controls) in the menu bar. With this and
     /// `ai_usage` off there is no island at all (issue #28).
     pub menu_bar_music: bool,
@@ -737,6 +740,7 @@ impl Default for Config {
             menu_bar_smart_hide: false,
             menu_bar_weather: false,
             ai_usage: true,
+            ai_usage_background: false,
             menu_bar_music: true,
             menu_bar_music_visualizer: true,
             menu_bar_local_music: true,

@@ -340,6 +340,8 @@ export interface Config {
   /** The sky and the temperature in the menu bar, apart from the Dock's card. */
   menuBarWeather?: boolean;
   aiUsage: boolean;
+  /** Keep showing AI usage indicators when a supported app runs in the background without a visible window (#473). */
+  aiUsageBackground?: boolean;
   menuBarMusic: boolean;
   /** Recent default-output levels beside the track title; enabled by default, without PCM capture. */
   menuBarMusicVisualizer?: boolean;

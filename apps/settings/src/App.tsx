@@ -1879,6 +1879,19 @@ export function App() {
                     onChange={(menuBarIslandAiNoticesSound) => update({ menuBarIslandAiNoticesSound })}
                   />
                 </SubRow>
+                <SubRow
+                  label={t.aiUsageBackground}
+                  hint={t.aiUsageBackgroundHint}
+                  open={config.dockUsage ?? false}
+                >
+                  <Toggle
+                    label={t.aiUsageBackground}
+                    checked={config.aiUsageBackground ?? false}
+                    onChange={(aiUsageBackground) =>
+                      update({ aiUsageBackground })
+                    }
+                  />
+                </SubRow>
                 <Row icon={<DockCardIcon widget="monitor" config={config} />} label={t.dockSystemMonitor} hint={t.dockSystemMonitorHint}>
                   <Toggle
                     label={t.dockSystemMonitor}
@@ -2802,6 +2815,19 @@ export function App() {
                       checked={config.menuBarUsageWeekly ?? false}
                       onChange={(menuBarUsageWeekly) =>
                         update({ menuBarUsageWeekly })
+                      }
+                    />
+                  </SubRow>
+                  <SubRow
+                    label={t.aiUsageBackground}
+                    hint={t.aiUsageBackgroundHint}
+                    open={usageShown}
+                  >
+                    <Toggle
+                      label={t.aiUsageBackground}
+                      checked={config.aiUsageBackground ?? false}
+                      onChange={(aiUsageBackground) =>
+                        update({ aiUsageBackground })
                       }
                     />
                   </SubRow>

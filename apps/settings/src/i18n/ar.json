@@ -188,6 +188,8 @@
   "clockTargetApps": "التطبيقات والاختصارات",
   "clockTargetAllFiles": "كل الملفات",
   "aiUsageHint": "يفحص جلساتك كل 5 دقائق دون حفظ بيانات الدخول.",
+  "aiUsageBackground": "تضمين التطبيقات في الخلفية",
+  "aiUsageBackgroundHint": "مواصلة عرض الاستخدام عندما يعمل تطبيق مدعوم في الخلفية دون نافذة ظاهرة.",
   "autostart": "فتح Muelle عند تسجيل الدخول",
   "language": "اللغة",
   "languageAuto": "تلقائي",

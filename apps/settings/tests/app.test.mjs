@@ -1085,6 +1085,7 @@ test("retired Windows status-item overrides expose no controls and create no sav
             texts[language].menuBarIslandDarkPopups,
             texts[language].menuBarUsagePercent,
             texts[language].menuBarUsageWeekly,
+            texts[language].aiUsageBackground,
             texts[language].menuBarUsageManualSpacing,
           ],
         );
@@ -4305,5 +4306,43 @@ test("sidebar feature spotlight guides users to new features, supports minimalis
     }
   } finally {
     globalThis.document = prevDocument;
+  }
+});
+
+test("aiUsageBackground is off by default and persists from Island and Dock usage controls", async () => {
+  const island = fixture("island", {
+    menuBar: true,
+    aiUsage: true,
+    aiUsageBackground: false,
+  });
+  const unmountIsland = await island.mount();
+  try {
+    const toggle = [...elements(island.body())].find(
+      (node) =>
+        node.props?.label === texts.en.aiUsageBackground &&
+        "checked" in node.props,
+    );
+    assert.ok(toggle, "toggle is rendered in the Island AI usage card");
+    assert.equal(toggle.props.checked, false);
+    island.change(texts.en.aiUsageBackground, true);
+    island.fire(32);
+    await settle();
+    assert.deepEqual(island.calls, [{ aiUsageBackground: true }]);
+  } finally {
+    unmountIsland();
+  }
+
+  const dock = fixture("dock", {
+    dockUsage: true,
+    aiUsageBackground: false,
+  });
+  const unmountDock = await dock.mount();
+  try {
+    dock.change(texts.en.aiUsageBackground, true);
+    dock.fire(32);
+    await settle();
+    assert.deepEqual(dock.calls, [{ aiUsageBackground: true }]);
+  } finally {
+    unmountDock();
   }
 });

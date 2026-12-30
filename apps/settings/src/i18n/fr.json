@@ -188,6 +188,8 @@
   "clockTargetApps": "Applications et raccourcis",
   "clockTargetAllFiles": "Tous les fichiers",
   "aiUsageHint": "Vérifie vos sessions toutes les 5 min, sans enregistrer vos identifiants.",
+  "aiUsageBackground": "Inclure les apps en arrière-plan",
+  "aiUsageBackgroundHint": "Continue d'afficher l'utilisation lorsqu'une app prise en charge tourne en arrière-plan sans fenêtre visible.",
   "autostart": "Ouvrir Muelle à l'ouverture de session",
   "language": "Langue",
   "languageAuto": "Automatique",

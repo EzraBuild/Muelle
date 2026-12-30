@@ -188,6 +188,8 @@
   "clockTargetApps": "Aplicaciones y accesos directos",
   "clockTargetAllFiles": "Todos los archivos",
   "aiUsageHint": "Consulta tus sesiones cada 5 min, sin guardar credenciales.",
+  "aiUsageBackground": "Incluir apps en segundo plano",
+  "aiUsageBackgroundHint": "Sigue mostrando el uso mientras una app compatible sigue en segundo plano sin ventana visible.",
   "autostart": "Abrir Muelle al iniciar sesión",
   "language": "Idioma",
   "languageAuto": "Automático",
