@@ -665,8 +665,9 @@ pub fn menu_bar_accessories_reset() {
 
 pub fn multi_window_view_tick() {
     with_app("vistas de ventanas", |app| {
+        let on_icon = app.pointer_on_preview_icon();
         if let Some(view) = &mut app.preview
-            && !view.tick(&app.last_rects)?
+            && !view.tick(on_icon, &app.last_rects)?
         {
             app.close_preview();
             app.render()?;

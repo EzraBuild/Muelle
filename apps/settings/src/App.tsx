@@ -393,6 +393,7 @@ export function App() {
           setSection("dock");
           setMakingMascot(true);
           setMascotLink(link);
+          setSpotlightTarget("mascot-maker");
         })
         .catch(logError("mascot link"));
     };
@@ -503,8 +504,10 @@ export function App() {
     animations,
   ]);
 
+  const configLoaded = config !== null;
   useEffect(() => {
-    if (!spotlightTarget || typeof document === "undefined") return;
+    if (!configLoaded || !spotlightTarget || typeof document === "undefined")
+      return;
     const el = document.querySelector(
       `[data-spotlight-target="${spotlightTarget}"]`,
     );
@@ -516,7 +519,7 @@ export function App() {
       setSpotlightTarget(null);
     }, 260);
     return () => window.clearTimeout(settleTimer);
-  }, [spotlightTarget, section, showMascotMaker]);
+  }, [configLoaded, spotlightTarget, section, showMascotMaker, mascotLink]);
 
   const dismissAnnouncement = (id: string) => {
     setDismissedAnnouncements((current) => {

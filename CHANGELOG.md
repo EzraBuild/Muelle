@@ -12,12 +12,29 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 - The menu bar's volume no longer opens behind quick settings, or another Windows panel,
   that was still open: that panel closes first, as with the other icons.
+- The window previews of an app no longer close and open over and over while the
+  pointer rests between its Dock icon and the edge of the screen.
+  - Discord and other pinned apps that Windows registers through their Squirrel
+  launcher also keep their dot in the Dock while they stay in the notification area
+  with their window closed.
+  - In Intelligent mode the menu bar and the Dock no longer cover desktop icons with
+  Windows' *Auto arrange icons* off either: only the covered ones move, to the nearest
+  free spot, and they go back when Muelle quits or the mode changes.
 
 ### Español
 
 - El volumen de la barra superior ya no se abre detrás de los ajustes rápidos, u otro
   panel de Windows, que siguiera abierto: ese panel se cierra antes, como con los demás
   iconos.
+- Las vistas previas de las ventanas de una app ya no se cierran y se abren sin parar
+  mientras el puntero está entre su icono del Dock y el borde de la pantalla.
+- Discord y otras apps fijadas que Windows registra a través de su lanzador de
+  Squirrel también conservan su punto en el Dock mientras siguen en el área de
+  notificación con la ventana cerrada.
+- En el modo Inteligente, la barra superior y el Dock tampoco tapan los iconos del
+  escritorio con *Organizar iconos automáticamente* de Windows desactivado: solo se
+  mueven los tapados, al hueco libre más cercano, y vuelven a su sitio al salir de
+  Muelle o cambiar de modo.
 
 ## [0.1.59]
 
