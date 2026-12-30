@@ -354,8 +354,8 @@ pub fn process_of(app_id: &str) -> Option<u32> {
     }
 }
 
-/// The app a process belongs to, from the process alone: its package's app, or
-/// its program.
+/// The app a process belongs to, from the process alone: its package's app, the
+/// one its Squirrel launcher registered (Discord), or its program.
 #[must_use]
 pub fn process_app_id(pid: u32) -> Option<String> {
     // SAFETY: The handle is closed before leaving the block.
@@ -365,7 +365,10 @@ pub fn process_app_id(pid: u32) -> Option<String> {
         let _ = CloseHandle(process);
         packaged
     };
-    packaged.or_else(|| process_image(pid).map(|image| program_id(&image)))
+    packaged.or_else(|| {
+        let image = process_image(pid)?;
+        Some(squirrel_window_identity(&image).unwrap_or_else(|| program_id(&image)))
+    })
 }
 
 /// The app a process of a package belongs to. `None` for other programs.
