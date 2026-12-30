@@ -1932,12 +1932,42 @@ test("a mascot chosen on the site is shown before it is used, also with the masc
     undefined,
     { mascotLink: link },
   );
-  const unmount = await view.mount();
+  const prevDocument = globalThis.document;
+  const scrollCalls = [];
+  const fakeAnchor = {
+    scrollIntoView(opts) {
+      scrollCalls.push(opts);
+    },
+  };
+  globalThis.document = {
+    querySelector(selector) {
+      if (selector === '[data-spotlight-target="mascot-maker"]') {
+        return {
+          closest(parentSelector) {
+            return parentSelector === ".subrow" ? fakeAnchor : null;
+          },
+          scrollIntoView(opts) {
+            scrollCalls.push(opts);
+          },
+        };
+      }
+      return null;
+    },
+  };
+  let unmount = await view.mount();
   const maker = () =>
     [...elements(view.body())].find((node) => "onUse" in node.props);
   try {
     await settle();
+    unmount();
+    unmount = await view.mount();
     assert.equal(maker()?.props.link, link);
+    assert.ok(
+      scrollCalls.length >= 1 &&
+        scrollCalls[0].behavior === "smooth" &&
+        scrollCalls[0].block === "center",
+      "opening a mascot deep link scrolls directly to the mascot section",
+    );
     view.fire(32);
     await settle();
     assert.deepEqual(
@@ -1958,6 +1988,7 @@ test("a mascot chosen on the site is shown before it is used, also with the masc
     ]);
   } finally {
     unmount();
+    globalThis.document = prevDocument;
   }
 });
 
