@@ -10,7 +10,15 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Discord and other pinned apps that Windows registers through their Squirrel
+  launcher also keep their dot in the Dock while they stay in the notification area
+  with their window closed.
+
 ### Español
+
+- Discord y otras apps fijadas que Windows registra a través de su lanzador de
+  Squirrel también conservan su punto en el Dock mientras siguen en el área de
+  notificación con la ventana cerrada.
 
 ## [0.1.58]
 
