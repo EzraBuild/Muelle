@@ -16,6 +16,7 @@ export type Language =
   | "ko"
   | "fa"
   | "tr"
+  | "vi"
   | "it";
 export type IslandStyle = "notch" | "bubble";
 export type PlayerStyle = "classic" | "card";
@@ -440,7 +441,7 @@ export interface Config {
   bounceOnOpen: boolean;
   /** The soft highlight that sweeps across the Dock's glass. */
   dockShimmer?: boolean;
-  /** The Santa hat and the snow on the Dock; the frost on its glass stays. */
+  /** The Santa hat, snow, and glass frost on the Dock. */
   holidayTheme?: boolean;
   /** The day, the date and the time on the desktop. */
   desktopDate?: DesktopDate;
