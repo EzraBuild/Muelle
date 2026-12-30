@@ -32,6 +32,7 @@ pub enum Language {
     Ko,
     Fa,
     Tr,
+    Vi,
     It,
     /// Follow the Windows display language. Also what a language added by a
     /// newer version reads as, so the file stays valid for older versions

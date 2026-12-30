@@ -16,6 +16,7 @@ export type Language =
   | "ko"
   | "fa"
   | "tr"
+  | "vi"
   | "it";
 export type IslandStyle = "notch" | "bubble";
 export type PlayerStyle = "classic" | "card";
