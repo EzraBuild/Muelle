@@ -52,7 +52,8 @@ fn vietnamese_weekday(day_of_week: u16) -> &'static str {
     }
 }
 
-/// Current date and time formatted in Vietnamese, with seconds when `seconds`.
+/// Current date and time formatted for the user's Windows regional format
+/// (or Vietnamese weekday/date order when the locale is `vi`), with seconds when `seconds`.
 pub(super) fn text(format: ClockFormat, seconds: bool) -> String {
     let time = system::clock_time(seconds);
     if matches!(format, ClockFormat::Time) {
@@ -62,16 +63,33 @@ pub(super) fn text(format: ClockFormat, seconds: bool) -> String {
             time
         };
     }
-    // SAFETY: `GetLocalTime` returns the current local system time by value.
-    let now = unsafe { GetLocalTime() };
-    let weekday = vietnamese_weekday(now.wDayOfWeek);
-    let date = match format {
-        ClockFormat::Full => format!("{weekday}, {:02}/{:02}/{}", now.wDay, now.wMonth, now.wYear),
-        ClockFormat::Day => format!("{weekday}, {:02}/{}", now.wDay, now.wMonth),
-        ClockFormat::Time => unreachable!(),
+    let locale = system::user_locale();
+    let is_vi = locale
+        .as_deref()
+        .is_some_and(|tag| tag.to_ascii_lowercase().starts_with("vi"));
+    let date = if is_vi {
+        // SAFETY: `GetLocalTime` returns the current local system time by value.
+        let now = unsafe { GetLocalTime() };
+        let weekday = vietnamese_weekday(now.wDayOfWeek);
+        match format {
+            ClockFormat::Full => {
+                format!("{weekday}, {:02}/{:02}/{}", now.wDay, now.wMonth, now.wYear)
+            }
+            ClockFormat::Day => format!("{weekday}, {:02}/{}", now.wDay, now.wMonth),
+            ClockFormat::Time => unreachable!(),
+        }
+    } else {
+        let template = match format {
+            ClockFormat::Full => DATE_TEMPLATE,
+            ClockFormat::Day => DAY_TEMPLATE,
+            ClockFormat::Time => unreachable!(),
+        };
+        local_date_text(locale.as_deref(), template).unwrap_or_default()
     };
     if time.is_empty() {
         system::clock_text()
+    } else if date.is_empty() {
+        time
     } else {
         format!("{date}  {time}")
     }
