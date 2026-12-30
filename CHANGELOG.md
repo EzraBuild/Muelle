@@ -14,10 +14,10 @@ copia la sección de la versión que se publica a la release de GitHub.
   that was still open: that panel closes first, as with the other icons.
 - The window previews of an app no longer close and open over and over while the
   pointer rests between its Dock icon and the edge of the screen.
-  - Discord and other pinned apps that Windows registers through their Squirrel
+- Discord and other pinned apps that Windows registers through their Squirrel
   launcher also keep their dot in the Dock while they stay in the notification area
   with their window closed.
-  - In Intelligent mode the menu bar and the Dock no longer cover desktop icons with
+- In Intelligent mode the menu bar and the Dock no longer cover desktop icons with
   Windows' *Auto arrange icons* off either: only the covered ones move, to the nearest
   free spot, and they go back when Muelle quits or the mode changes.
 - A file dragged over the Dock or the menu bar stays visible under the pointer. It

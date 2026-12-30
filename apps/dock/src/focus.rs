@@ -169,8 +169,7 @@ mod tests {
     fn every_language_says_how_many_minutes() {
         use Language::*;
         for language in [
-            Es, En, Fr, De, Zh, ZhTw, Hi, Ar, Bn, Pt, Ru, Ko, Fa, Tr, Vi, Auto,
-            Es, En, Fr, De, Zh, ZhTw, Hi, Ar, Bn, Pt, Ru, Ko, Fa, Tr, It, Auto,
+            Es, En, Fr, De, Zh, ZhTw, Hi, Ar, Bn, Pt, Ru, Ko, Fa, Tr, It, Vi, Auto,
         ] {
             let texts = of(language);
             assert!(texts.minutes.contains("{}"), "{language:?}");

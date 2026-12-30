@@ -345,7 +345,7 @@ const BN: Text = Text {
     settings: "অবস্থান ও আবহাওয়া…",
     disable: "আবহাওয়া বন্ধ করুন",
 };
-    const VI: Text = Text {
+const VI: Text = Text {
     conditions: [
         "Quang đãng",
         "Có mây",
@@ -367,7 +367,7 @@ const BN: Text = Text {
     saved_location: "Vị trí đã lưu",
     stale: "Dữ liệu cũ",
     settings: "Vị trí và thời tiết…",
-    disable: "Tắt thời tiết",   
+    disable: "Tắt thời tiết",
 };
 impl Text {
     pub fn condition(&self, condition: Condition) -> &'static str {

@@ -18,15 +18,15 @@ pub static TEXT: Texts = Texts {
             "Kim tự tháp Giza",
             "Đứng vững 4.500 năm rồi mà chưa cần bản cập nhật nào.",
         ),
-        (
-            "Cực quang",
-            "Bầu trời có hình nền đẹp hơn tụi mình rồi.",
-        ),
+        ("Cực quang", "Bầu trời có hình nền đẹp hơn tụi mình rồi."),
         (
             "Ngọn hải đăng",
             "Mình để đèn sáng sẵn, phòng khi bạn về muộn.",
         ),
-        ("Suối nước nóng", "Hứa ngâm năm phút thôi. Thế mà thành ba tiếng."),
+        (
+            "Suối nước nóng",
+            "Hứa ngâm năm phút thôi. Thế mà thành ba tiếng.",
+        ),
         (
             "Paris",
             "Gọi một cái croissant. Họ bưng ra ba cái. Mình chẳng phàn nàn gì.",
@@ -40,8 +40,14 @@ pub static TEXT: Texts = Texts {
             "Thùng rác của bạn",
             "Tìm thấy “final_v2_chot_ha”. Yên tâm, mình giữ bí mật cho.",
         ),
-        ("Giáng sinh an lành", "Mình giữ cho bạn chỗ đẹp nhất cạnh cây thông rồi."),
-        ("Chúc mừng năm mới", "Mình ước một điều: thêm một năm nữa bên bạn."),
+        (
+            "Giáng sinh an lành",
+            "Mình giữ cho bạn chỗ đẹp nhất cạnh cây thông rồi.",
+        ),
+        (
+            "Chúc mừng năm mới",
+            "Mình ước một điều: thêm một năm nữa bên bạn.",
+        ),
         (
             "Vạn Lý Trường Thành",
             "Đi bộ tới cạn pin luôn. Mà bức tường vẫn chưa hết.",
@@ -62,7 +68,10 @@ pub static TEXT: Texts = Texts {
             "Đồng cỏ châu Phi",
             "Hươu cao cổ lọt vào mọi tấm ảnh. À thì, hai cái đầu gối của nó.",
         ),
-        ("New York", "Thành phố không bao giờ ngủ. Còn mình ngủ lúc 9 giờ."),
+        (
+            "New York",
+            "Thành phố không bao giờ ngủ. Còn mình ngủ lúc 9 giờ.",
+        ),
         (
             "Cánh đồng tulip",
             "Định đếm hết cho biết. Đếm tới bông thứ ba là quên mất tiêu.",
@@ -71,23 +80,35 @@ pub static TEXT: Texts = Texts {
             "Căn nhà gỗ phủ tuyết",
             "Lò sưởi, chăn ấm, ca cao nóng. Suýt nữa thì không muốn về.",
         ),
-        ("London", "Đợi mãi một chiếc xe buýt đỏ. Đùng cái tới ba chiếc cùng lúc."),
+        (
+            "London",
+            "Đợi mãi một chiếc xe buýt đỏ. Đùng cái tới ba chiếc cùng lúc.",
+        ),
         (
             "Taj Mahal",
             "Người ta xây mất 22 năm. Deadline của bạn đợi thêm một ngày cũng được mà.",
         ),
-        ("Petra", "Thành phố tạc thẳng vào đá. Ở đây không có Ctrl+Z đâu."),
+        (
+            "Petra",
+            "Thành phố tạc thẳng vào đá. Ở đây không có Ctrl+Z đâu.",
+        ),
         ("Rio de Janeiro", "Mình học nhảy samba rồi. Cũng hòm hòm."),
         (
             "Kyoto",
             "Đếm được cả nghìn cổng đỏ. Không cái nào đòi mật khẩu cả.",
         ),
-        ("Grand Canyon", "Hét tên bạn lên. Tiếng vọng cũng gửi lời chào lại kìa."),
+        (
+            "Grand Canyon",
+            "Hét tên bạn lên. Tiếng vọng cũng gửi lời chào lại kìa.",
+        ),
         (
             "Cappadocia",
             "Bay trên khinh khí cầu. Danh sách việc cần làm của bạn nhìn từ trên này bé tí.",
         ),
-        ("Đảo Phục Sinh", "Tụi mình thi nhìn nhau không chớp mắt. Mình thua."),
+        (
+            "Đảo Phục Sinh",
+            "Tụi mình thi nhìn nhau không chớp mắt. Mình thua.",
+        ),
         (
             "Atlantis",
             "Tìm thấy rồi nhé. Họ dặn mình đừng chia sẻ vị trí.",
@@ -96,7 +117,10 @@ pub static TEXT: Texts = Texts {
             "Sao Hỏa",
             "Tin nhắn từ đây bay mất hai mươi phút. Nhớ nhắn sớm nha.",
         ),
-        ("Xứ sở kẹo ngọt", "Mình chỉ nếm thử một ngôi nhà thôi. Thôi được rồi, hai cái."),
+        (
+            "Xứ sở kẹo ngọt",
+            "Mình chỉ nếm thử một ngôi nhà thôi. Thôi được rồi, hai cái.",
+        ),
         (
             "150 triệu năm trước",
             "Ai cũng dễ thương hết. Mình không nỡ kể trước cái kết.",
@@ -105,7 +129,10 @@ pub static TEXT: Texts = Texts {
             "Bên trong PC của bạn",
             "Trong này ấm áp lắm. Mình gửi lời chào tới cánh quạt giúp bạn rồi.",
         ),
-        ("Đám mây", "Tìm thấy file của bạn rồi. Kèm theo 4.000 tấm ảnh bị nhòe."),
+        (
+            "Đám mây",
+            "Tìm thấy file của bạn rồi. Kèm theo 4.000 tấm ảnh bị nhòe.",
+        ),
         (
             "Hành tinh Tất",
             "Mấy chiếc tất bị mất đều ở đây hết. Chúng không muốn về đâu.",
@@ -114,7 +141,10 @@ pub static TEXT: Texts = Texts {
             "Tủ lạnh, 3 giờ sáng",
             "Mình chỉ mở ra ngó thôi. Cái bánh vốn dĩ đã bị khuyết vậy rồi.",
         ),
-        ("Cấp độ 1", "Chơi hướng dẫn được ba tiếng rồi. Mình đang thắng."),
+        (
+            "Cấp độ 1",
+            "Chơi hướng dẫn được ba tiếng rồi. Mình đang thắng.",
+        ),
         (
             "Hành tinh Mèo",
             "Mình xin gặp thủ lĩnh của họ. Đang ngủ. Cả hành tinh đang ngủ.",
@@ -136,10 +166,7 @@ pub static TEXT: Texts = Texts {
             "Sự kiện AI lớn",
             "Năm sau sẽ có AGI. Năm ngoái họ cũng nói y chang.",
         ),
-        (
-            "Ảo giác AI",
-            "Nơi này có thật nhé. Nguồn: tin mình đi.",
-        ),
+        ("Ảo giác AI", "Nơi này có thật nhé. Nguồn: tin mình đi."),
         (
             "Deploy thứ Sáu",
             "Chỉ sửa có một dòng thôi. Mọi thứ vẫn ổn áp mà.",

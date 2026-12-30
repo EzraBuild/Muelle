@@ -20,9 +20,9 @@ mod ko;
 mod pt;
 mod ru;
 mod tr;
+mod vi;
 mod zh;
 mod zh_tw;
-mod vi;
 
 pub struct Strings {
     pub open: &'static str,
