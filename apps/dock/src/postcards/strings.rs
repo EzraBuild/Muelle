@@ -20,6 +20,7 @@ mod ru;
 mod tr;
 mod zh;
 mod zh_tw;
+mod vi;
 
 pub struct Texts {
     /// The place and the message of each scene, in `Scene`'s order.
@@ -48,6 +49,7 @@ pub fn album() -> &'static str {
         Language::Ru => "Открытки",
         Language::Tr => "Kartpostallar",
         Language::Zh | Language::ZhTw => "明信片",
+        Language::Vi => "Bưu thiếp",
         Language::En | Language::Auto => "Postcards",
     }
 }
@@ -68,6 +70,7 @@ fn of(language: Language) -> &'static Texts {
         Language::Tr => &tr::TEXT,
         Language::Zh => &zh::TEXT,
         Language::ZhTw => &zh_tw::TEXT,
+        Language::Vi => &vi::TEXT,
         Language::En | Language::Auto => &en::TEXT,
     }
 }
@@ -102,6 +105,7 @@ pub const LANGUAGES: [Language; 15] = [
     Language::Tr,
     Language::Zh,
     Language::ZhTw,
+    Language::Vi,
 ];
 
 #[cfg(test)]

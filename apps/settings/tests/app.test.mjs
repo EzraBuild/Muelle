@@ -34,7 +34,7 @@ for (const file of readdirSync(source).filter((name) => /\.tsx?$/.test(name))) {
     }),
   );
 }
-const texts = Object.fromEntries(["en", "es", "fr", "de", "zh", "zh-TW", "hi", "ar", "bn", "pt", "ru", "ko", "fa", "tr", "it"].map((language) => [
+const texts = Object.fromEntries(["en", "es", "fr", "de", "zh", "zh-TW", "hi", "ar", "bn", "pt", "ru", "ko", "fa", "tr", "it", "vi"].map((language) => [
   language, JSON.parse(readFileSync(path.join(source, "i18n", `${language}.json`), "utf8")),
 ]));
 const base = {
@@ -1932,12 +1932,42 @@ test("a mascot chosen on the site is shown before it is used, also with the masc
     undefined,
     { mascotLink: link },
   );
-  const unmount = await view.mount();
+  const prevDocument = globalThis.document;
+  const scrollCalls = [];
+  const fakeAnchor = {
+    scrollIntoView(opts) {
+      scrollCalls.push(opts);
+    },
+  };
+  globalThis.document = {
+    querySelector(selector) {
+      if (selector === '[data-spotlight-target="mascot-maker"]') {
+        return {
+          closest(parentSelector) {
+            return parentSelector === ".subrow" ? fakeAnchor : null;
+          },
+          scrollIntoView(opts) {
+            scrollCalls.push(opts);
+          },
+        };
+      }
+      return null;
+    },
+  };
+  let unmount = await view.mount();
   const maker = () =>
     [...elements(view.body())].find((node) => "onUse" in node.props);
   try {
     await settle();
+    unmount();
+    unmount = await view.mount();
     assert.equal(maker()?.props.link, link);
+    assert.ok(
+      scrollCalls.length >= 1 &&
+        scrollCalls[0].behavior === "smooth" &&
+        scrollCalls[0].block === "center",
+      "opening a mascot deep link scrolls directly to the mascot section",
+    );
     view.fire(32);
     await settle();
     assert.deepEqual(
@@ -1958,6 +1988,7 @@ test("a mascot chosen on the site is shown before it is used, also with the masc
     ]);
   } finally {
     unmount();
+    globalThis.document = prevDocument;
   }
 });
 

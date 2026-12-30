@@ -13,12 +13,19 @@ copia la sección de la versión que se publica a la release de GitHub.
 - Discord and other pinned apps that Windows registers through their Squirrel
   launcher also keep their dot in the Dock while they stay in the notification area
   with their window closed.
+  - In Intelligent mode the menu bar and the Dock no longer cover desktop icons with
+  Windows' *Auto arrange icons* off either: only the covered ones move, to the nearest
+  free spot, and they go back when Muelle quits or the mode changes.
 
 ### Español
 
 - Discord y otras apps fijadas que Windows registra a través de su lanzador de
   Squirrel también conservan su punto en el Dock mientras siguen en el área de
   notificación con la ventana cerrada.
+- En el modo Inteligente, la barra superior y el Dock tampoco tapan los iconos del
+  escritorio con *Organizar iconos automáticamente* de Windows desactivado: solo se
+  mueven los tapados, al hueco libre más cercano, y vuelven a su sitio al salir de
+  Muelle o cambiar de modo.
 
 ## [0.1.59]
 
