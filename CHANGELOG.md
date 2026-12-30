@@ -20,6 +20,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   - In Intelligent mode the menu bar and the Dock no longer cover desktop icons with
   Windows' *Auto arrange icons* off either: only the covered ones move, to the nearest
   free spot, and they go back when Muelle quits or the mode changes.
+- A file dragged over the Dock or the menu bar stays visible under the pointer. It
+  vanished there until it was dropped.
 - The Recycle Bin in the Dock shows at once that a file from the desktop was put in
   it, and that it was emptied. Its icon stayed as it was until the bin was opened.
 
@@ -37,6 +39,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   escritorio con *Organizar iconos automáticamente* de Windows desactivado: solo se
   mueven los tapados, al hueco libre más cercano, y vuelven a su sitio al salir de
   Muelle o cambiar de modo.
+- Un archivo arrastrado sobre el Dock o la barra superior sigue visible bajo el
+  puntero. Antes desaparecía hasta soltarlo.
 - La Papelera del Dock muestra al momento que se ha tirado un archivo del escritorio
   y que se ha vaciado. Su icono seguía igual hasta abrir la Papelera.
 

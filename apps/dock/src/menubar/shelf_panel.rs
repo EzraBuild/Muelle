@@ -625,6 +625,7 @@ impl MenuBar {
 #[implement(IDropTarget)]
 pub(super) struct ShelfDropTarget {
     pub(super) window: isize,
+    image: crate::drop::DragImage,
 }
 
 /// Copy, if the drag allows it and the bar takes it.
@@ -663,6 +664,7 @@ impl IDropTarget_Impl for ShelfDropTarget_Impl {
             .unwrap_or_default();
         let kept = crate::app::shelf_drag(self.window, ShelfDrag::Enter(files, screen(point)));
         answer(effect, kept);
+        self.image.enter(&data, point, effect);
         Ok(())
     }
 
@@ -676,10 +678,12 @@ impl IDropTarget_Impl for ShelfDropTarget_Impl {
             effect,
             crate::app::shelf_drag(self.window, ShelfDrag::Over(screen(point))),
         );
+        self.image.over(point, effect);
         Ok(())
     }
 
     fn DragLeave(&self) -> windows::core::Result<()> {
+        self.image.leave();
         crate::app::shelf_drag(self.window, ShelfDrag::Leave);
         Ok(())
     }
@@ -701,6 +705,7 @@ impl IDropTarget_Impl for ShelfDropTarget_Impl {
             effect,
             crate::app::shelf_drag(self.window, ShelfDrag::Drop(files)),
         );
+        self.image.dropped(&data, point, effect);
         Ok(())
     }
 }
@@ -711,6 +716,7 @@ pub(crate) fn register_drop_target(
 ) -> Option<IDropTarget> {
     let target: IDropTarget = ShelfDropTarget {
         window: window.0 as isize,
+        image: crate::drop::DragImage::new(window),
     }
     .into();
     // SAFETY: OLE is initialized on this UI thread, which owns `window`.
