@@ -20,6 +20,16 @@ copia la sección de la versión que se publica a la release de GitHub.
   Squirrel también conservan su punto en el Dock mientras siguen en el área de
   notificación con la ventana cerrada.
 
+## [0.1.59]
+
+### English
+
+- Installing with WinGet no longer downloads WebView2 (281 MB) when Windows already has it.
+
+### Español
+
+- Instalar con WinGet ya no descarga WebView2 (281 MB) cuando Windows ya lo tiene.
+
 ## [0.1.58]
 
 ### English
