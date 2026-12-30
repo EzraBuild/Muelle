@@ -52,8 +52,6 @@ fn vietnamese_weekday(day_of_week: u16) -> &'static str {
     }
 }
 
-/// Current date and time formatted for the user's Windows regional format
-/// (or Vietnamese weekday/date order when the locale is `vi`), with seconds when `seconds`.
 pub(super) fn text(format: ClockFormat, seconds: bool) -> String {
     let time = system::clock_time(seconds);
     if matches!(format, ClockFormat::Time) {
@@ -64,9 +62,7 @@ pub(super) fn text(format: ClockFormat, seconds: bool) -> String {
         };
     }
     let locale = system::user_locale();
-    let is_vi = locale
-        .as_deref()
-        .is_some_and(|tag| tag.to_ascii_lowercase().starts_with("vi"));
+    let is_vi = matches!(crate::strings::language(), crate::strings::Language::Vi);
     let date = if is_vi {
         // SAFETY: `GetLocalTime` returns the current local system time by value.
         let now = unsafe { GetLocalTime() };
