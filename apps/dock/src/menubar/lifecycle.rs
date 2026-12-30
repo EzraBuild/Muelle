@@ -968,6 +968,9 @@ impl MenuBar {
     /// The vertical volume capsule under the speaker icon (with optional
     /// per-app mixer loaded off the UI thread).
     pub(super) fn open_volume_panel(&mut self, gfx: &Gfx) -> Result<()> {
+        // The capsule never takes the focus, so quick settings and the like
+        // would stay open, covering it.
+        muelle_shell::launcher::dismiss_open_panel();
         self.volume_mixer_expanded = false;
         self.app_sessions.clear();
         self.request_app_sessions_refresh();

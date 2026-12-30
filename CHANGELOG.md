@@ -10,6 +10,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- The menu bar's volume no longer opens behind quick settings, or another Windows panel,
+  that was still open: that panel closes first, as with the other icons.
 - The window previews of an app no longer close and open over and over while the
   pointer rests between its Dock icon and the edge of the screen.
   - Discord and other pinned apps that Windows registers through their Squirrel
@@ -21,6 +23,9 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### Español
 
+- El volumen de la barra superior ya no se abre detrás de los ajustes rápidos, u otro
+  panel de Windows, que siguiera abierto: ese panel se cierra antes, como con los demás
+  iconos.
 - Las vistas previas de las ventanas de una app ya no se cierran y se abren sin parar
   mientras el puntero está entre su icono del Dock y el borde de la pantalla.
 - Discord y otras apps fijadas que Windows registra a través de su lanzador de
