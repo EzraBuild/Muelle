@@ -649,8 +649,12 @@ impl App {
                     }
                     let _ = launcher::open_from("ms-settings:powersleep", origin);
                 }
+                StatusAction::Bluetooth => {
+                    self.dock_status.volume_popup = None;
+                    launcher::open_bluetooth_from(origin);
+                }
                 // Where Windows lists them with their charge.
-                StatusAction::Bluetooth | StatusAction::Accessory(_) => {
+                StatusAction::Accessory(_) => {
                     self.dock_status.volume_popup = None;
                     let _ = launcher::open_from("ms-settings:bluetooth", origin);
                 }
