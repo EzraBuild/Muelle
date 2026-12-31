@@ -269,6 +269,7 @@ impl App {
             // What is out wears the old design; `refresh` brings the new one.
             crate::mascot::custom::set(config.mascot_design.as_ref());
             if config.mascot_character == muelle_config::MascotCharacter::Custom {
+                crate::mascot::roamer::stop();
                 self.suspend_companion();
             }
         }
