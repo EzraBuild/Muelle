@@ -24,6 +24,12 @@ copia la sección de la versión que se publica a la release de GitHub.
   vanished there until it was dropped.
 - The Recycle Bin in the Dock shows at once that a file from the desktop was put in
   it, and that it was emptied. Its icon stayed as it was until the bin was opened.
+- With the Genie effect, a window that was maximized before and is now smaller no longer
+  stretches to the whole screen when it is minimized or brought back (#464).
+- With the system monitor on, a network driver that does not answer can no longer freeze
+  the Dock and the menu bar: the speed shows a dash until it does.
+- If the Dock ever stops responding, `muelle.log` also says in which Windows or driver
+  library it was, without personal paths.
 
 ### Español
 
@@ -43,6 +49,12 @@ copia la sección de la versión que se publica a la release de GitHub.
   puntero. Antes desaparecía hasta soltarlo.
 - La Papelera del Dock muestra al momento que se ha tirado un archivo del escritorio
   y que se ha vaciado. Su icono seguía igual hasta abrir la Papelera.
+- Con el efecto genio, una ventana que antes estuvo maximizada y ahora es más pequeña ya
+  no se estira a toda la pantalla al minimizarla ni al recuperarla (#464).
+- Con el monitor del sistema activado, un controlador de red que no responde ya no puede
+  congelar el Dock ni la barra superior: la velocidad muestra una raya hasta que conteste.
+- Si el Dock deja de responder, `muelle.log` también dice en qué biblioteca de Windows o
+  de un controlador estaba, sin rutas personales.
 
 ## [0.1.59]
 

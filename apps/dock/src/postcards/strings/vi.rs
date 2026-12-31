@@ -103,7 +103,7 @@ pub static TEXT: Texts = Texts {
         ),
         (
             "Cappadocia",
-            "Bay trên khinh khí cầu. Danh sách việc cần làm của bạn nhìn từ trên này bé tí.",
+            "Bay trên khinh khí cầu. Danh sách việc của bạn nhìn từ trên này bé tí.",
         ),
         (
             "Đảo Phục Sinh",
