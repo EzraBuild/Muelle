@@ -6,10 +6,23 @@ copies the section of the version being published into the GitHub release.
 Cada versión lista sus cambios en inglés y en español. El flujo de publicación
 copia la sección de la versión que se publica a la release de GitHub.
 
-## [Unreleased]
+## [0.1.60]
 
 ### English
 
+- **Vietnamese language**: Muelle now supports Vietnamese across the Dock, menu bar,
+  Settings, weather, postcards, and date formatting (#439).
+- **AI usage for background apps**: new *Include background apps* option (off by default)
+  to keep AI usage indicators visible while a supported app runs in the background
+  without an open window (#473).
+- Turning off *Christmas theme* in Settings -> Dock now also removes the winter frost
+  and mist from the glass (#445). Opening a mascot link from the gallery also scrolls
+  Settings straight to the Mascot section.
+- Packaged (`shell:AppsFolder`) icons in the Dock now switch automatically when Windows
+  changes between light and dark mode (#476).
+- Apps installed from Claude Desktop (and other packaged apps whose windows register a
+  separate `AppUserModelID`) now appear under their own Dock icon instead of grouping
+  under Claude (#469).
 - The menu bar's volume no longer opens behind quick settings, or another Windows panel,
   that was still open: that panel closes first, as with the other icons.
 - The window previews of an app no longer close and open over and over while the
@@ -33,6 +46,19 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### Español
 
+- **Idioma vietnamita**: Muelle ahora incluye soporte completo en vietnamita en el Dock,
+  la barra superior, Ajustes, el clima, las postales y el formato de fecha (#439).
+- **Uso de IA en segundo plano**: nueva opción *Incluir apps en segundo plano*
+  (desactivada por defecto) para mantener visibles los indicadores de uso de IA mientras
+  una app compatible sigue ejecutándose sin ventana abierta (#473).
+- Desactivar *Tema de Navidad* en Ajustes -> Dock ahora también quita la escarcha y la
+  niebla invernal del cristal (#445). Al abrir un enlace de mascota desde la galería,
+  Ajustes también desplaza la vista directo a la sección Mascota.
+- Los iconos de apps empaquetadas (`shell:AppsFolder`) en el Dock ahora cambian
+  automáticamente cuando Windows alterna entre modo claro y oscuro (#476).
+- Las apps instaladas desde Claude Desktop (y otras apps empaquetadas cuyas ventanas
+  registran un `AppUserModelID` separado) ahora muestran su propio icono en el Dock en
+  lugar de agruparse bajo Claude (#469).
 - El volumen de la barra superior ya no se abre detrás de los ajustes rápidos, u otro
   panel de Windows, que siguiera abierto: ese panel se cierra antes, como con los demás
   iconos.
