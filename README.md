@@ -71,6 +71,9 @@
   the recycle bin and a daily hello. Santa is the default; Claude's crab, a cat,
   a fox, a capybara, a mochi and a girl remain available. Saved choices are kept;
   an optional break reminder is off by default.
+- Let the mascot out in Settings → Dock → *Roams the desktop*: it walks on top of
+  your windows, floats on a balloon, climbs the sides of the screen and hangs from
+  the menu bar. Pick it up, throw it, or pull it while it hangs. Off by default.
 - Optional battery levels for compatible connected mice and headsets. Enable
   Settings → Menu bar → *Show accessory battery*; it is off by default.
 - A top menu bar with the app in front, clock, network, volume and battery, the
