@@ -443,6 +443,8 @@ const CMD_START_DESKTOP: u32 = 43;
 const CMD_WINDOW: u32 = 100;
 /// Jump list entries start here, after any window command.
 const CMD_JUMP: u32 = 1000;
+/// The pin of each jump list entry, in the same order.
+const CMD_JUMP_PIN: u32 = 100_000;
 const MENU_WINDOWS: usize = 12;
 const MENU_TITLE_CHARS: usize = 60;
 
@@ -673,6 +675,12 @@ impl PreviewOrder {
     }
 }
 
+/// A jump list entry in a menu.
+struct JumpEntry {
+    target: jumplist::Target,
+    pinned: bool,
+}
+
 enum MenuTarget {
     Weather,
     Clock,
@@ -693,7 +701,7 @@ enum MenuTarget {
         windows: Vec<isize>,
         end_task: Option<PreparedEndTask>,
         /// What each jump list command opens, from `CMD_JUMP` on.
-        jump: Vec<jumplist::Target>,
+        jump: Vec<JumpEntry>,
     },
     Dock,
     /// The date on the desktop.

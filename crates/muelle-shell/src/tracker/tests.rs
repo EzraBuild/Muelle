@@ -5,6 +5,7 @@ use windows::Win32::{
 
 use super::fullscreen::{
     fills_screen, fullscreen_owner_chain, intersects, is_lock_app, is_shell_overlay_host,
+    window_is_on,
 };
 use super::*;
 
@@ -119,11 +120,14 @@ fn fullscreen_geometry_should_follow_content_instead_of_maximized_style()
     use windows::{
         Win32::{
             Foundation::LRESULT,
+            Graphics::Gdi::{
+                GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
+            },
             System::LibraryLoader::GetModuleHandleW,
             UI::WindowsAndMessaging::{
-                CreateWindowExW, DefWindowProcW, DestroyWindow, RegisterClassW, SW_SHOWNOACTIVATE,
-                SWP_FRAMECHANGED, SetWindowLongW, ShowWindow, UnregisterClassW, WM_NCCALCSIZE,
-                WNDCLASSW, WS_OVERLAPPEDWINDOW, WS_POPUP,
+                CreateWindowExW, DefWindowProcW, DestroyWindow, RegisterClassW, SW_HIDE,
+                SW_SHOWNOACTIVATE, SWP_FRAMECHANGED, SetWindowLongW, ShowWindow, UnregisterClassW,
+                WM_NCCALCSIZE, WNDCLASSW, WS_OVERLAPPEDWINDOW, WS_POPUP,
             },
         },
         core::w,
@@ -329,6 +333,23 @@ fn fullscreen_geometry_should_follow_content_instead_of_maximized_style()
                 !fullscreen_owner_chain(controls.0, screen),
                 "leaving fullscreen must clear the owned controls too"
             );
+            // In front, this one would bring the bar back on its display only.
+            let mut display = MONITORINFO {
+                cbSize: size_of::<MONITORINFO>() as u32,
+                ..Default::default()
+            };
+            let nearest = MonitorFromWindow(owner.0, MONITOR_DEFAULTTONEAREST);
+            assert!(GetMonitorInfoW(nearest, &mut display).as_bool());
+            let display = display.rcMonitor;
+            assert!(window_is_on(owner.0, display));
+            let beside = RECT {
+                left: display.right,
+                right: display.right * 2 - display.left,
+                ..display
+            };
+            assert!(!window_is_on(owner.0, beside));
+            let _ = ShowWindow(owner.0, SW_HIDE);
+            assert!(!window_is_on(owner.0, display));
             Ok(())
         };
         let result = run();

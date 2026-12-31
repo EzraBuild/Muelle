@@ -29,6 +29,13 @@ copia la sección de la versión que se publica a la release de GitHub.
   the *Pinned* and *Recommended* sections at the top of Launchpad, so it opens straight on
   *All apps*. Both stay on by default, and a hidden section keeps its pins and recent
   files for when it is turned back on.
+- **Pin files from the Dock**: in an icon's right-click menu, each recent or pinned file
+  has a pin at its end that adds it to the app's *Pinned* list or takes it out. It is
+  Windows' own list, so the taskbar shows the same (#487).
+- Drag an app along the others in an open group to change their order. Dragging it away
+  from them still takes it out of the group (#490).
+- With Start or another window opened in front of a full-screen game, the menu bar shows
+  again on that display, as the Dock already did (#482).
 
 ### Español
 
@@ -52,6 +59,14 @@ copia la sección de la versión que se publica a la release de GitHub.
   ocultan las secciones *Anclado* y *Recomendaciones* de la parte superior de Launchpad,
   que se abre directamente en *Todo*. Las dos siguen activadas por defecto, y una sección
   oculta conserva sus anclajes y archivos recientes para cuando se vuelva a activar.
+- **Fija archivos desde el Dock**: en el menú del clic derecho de un icono, cada archivo
+  reciente o fijado tiene al final una chincheta que lo añade a la lista *Fijado* de la
+  app o lo quita. Es la lista del propio Windows, así que la barra de tareas muestra lo
+  mismo (#487).
+- Arrastra una app entre las demás de un grupo abierto para cambiar su orden. Si la alejas
+  de ellas, sale del grupo como hasta ahora (#490).
+- Con Inicio u otra ventana abierta delante de un juego a pantalla completa, la barra
+  superior vuelve a mostrarse en esa pantalla, como ya hacía el Dock (#482).
 
 ## [0.1.60]
 

@@ -25,6 +25,7 @@ use windows::Win32::{
     },
 };
 
+use crate::group_view::Drag;
 use crate::menubar::{MenuBar, StatusMenu};
 use crate::{edge_watch, folder_menu, multi_window_view::MultiWindowAction};
 
@@ -759,8 +760,8 @@ pub fn group_view_tick() {
         }
         // Capture from a background popup does not guarantee mouse-move
         // delivery once the pointer leaves it. Poll only its active press.
-        if let Some(view) = &app.group_view
-            && let Some((id, point)) = view.drag_started_from_tick()?
+        if let Some(view) = &mut app.group_view
+            && let Drag::Out(id, point) = view.drag_from_tick()?
         {
             app.start_group_drag(id, point)?;
         }

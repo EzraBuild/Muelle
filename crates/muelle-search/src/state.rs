@@ -67,8 +67,16 @@ impl Launch {
         } else {
             Apps::Cards(&sizes)
         };
-        let pinned = if self.show_pinned { self.pinned.len() } else { 0 };
-        let recommended = if self.show_recommended { self.recommended.len() } else { 0 };
+        let pinned = if self.show_pinned {
+            self.pinned.len()
+        } else {
+            0
+        };
+        let recommended = if self.show_recommended {
+            self.recommended.len()
+        } else {
+            0
+        };
         launchpad::screen(width, height, pinned, recommended, apps, self.page)
     }
 
