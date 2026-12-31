@@ -289,7 +289,8 @@ impl App {
             || config.language != self.config.language;
         let follow_changed = config.menu_bar_dim_inactive != self.config.menu_bar_dim_inactive;
         let date_changed = config.desktop_date != self.config.desktop_date
-            || config.desktop_date_place != self.config.desktop_date_place;
+            || config.desktop_date_place != self.config.desktop_date_place
+            || config.language != self.config.language;
         let moved = config.dock_position != self.config.dock_position
             || config.dock_position_by_display != self.config.dock_position_by_display
             || config.dock_monitor != self.config.dock_monitor

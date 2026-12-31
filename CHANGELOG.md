@@ -36,6 +36,13 @@ copia la sección de la versión que se publica a la release de GitHub.
   from them still takes it out of the group (#490).
 - With Start or another window opened in front of a full-screen game, the menu bar shows
   again on that display, as the Dock already did (#482).
+- With the Windows taskbar at the top of the screen, which Windows 11 26H2 allows, Start
+  no longer opens too high, with its top behind the taskbar (#475).
+- **Indonesian**: the Dock, the menu bar, search, Settings, the weather and the postcards
+  are now in Indonesian too, with the day and the date written in it whatever Windows'
+  regional format is (#497).
+- The song list in the Dock's media popup no longer freezes after a click in its search
+  bar, typing, or scrolling past the first songs (#498).
 
 ### Español
 
@@ -67,6 +74,13 @@ copia la sección de la versión que se publica a la release de GitHub.
   de ellas, sale del grupo como hasta ahora (#490).
 - Con Inicio u otra ventana abierta delante de un juego a pantalla completa, la barra
   superior vuelve a mostrarse en esa pantalla, como ya hacía el Dock (#482).
+- Con la barra de tareas de Windows arriba, como permite Windows 11 26H2, Inicio ya no se
+  abre demasiado alto, con la parte superior detrás de la barra (#475).
+- **Indonesio**: el Dock, la barra superior, la búsqueda, Ajustes, el clima y las postales
+  están también en indonesio, con el día y la fecha escritos en ese idioma sea cual sea el
+  formato regional de Windows (#497).
+- La lista de canciones del popup multimedia del Dock ya no se congela tras un clic en su
+  buscador, al escribir o al pasar de las primeras canciones (#498).
 
 ## [0.1.60]
 

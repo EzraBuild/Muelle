@@ -325,6 +325,7 @@ fn home_of(host: &Host, id: isize, rect: RECT) -> Option<(i32, i32)> {
             size,
             primary.screen,
             crate::taskbar::is_left_aligned,
+            crate::taskbar::is_at_top(primary.screen),
         ));
     }
     Some(if centre_is_in(rect, primary.screen) {
@@ -341,7 +342,7 @@ fn centre_is_in(rect: RECT, area: RECT) -> bool {
 }
 
 /// The top left corner of a host recorded at `home` that is now `size`: the
-/// same foot, and still centred if it was. Search's host is sized only when
+/// same foot, or the same top if it `hangs` from a taskbar there, and still centred if it was. Search's host is sized only when
 /// first shown, and keeping the old corner put it far from the middle. Until
 /// then it spans the display, which says nothing of its alignment: Start's,
 /// `left_aligned`, decides.
@@ -350,6 +351,7 @@ fn resized_home(
     size: (i32, i32),
     primary: RECT,
     left_aligned: impl Fn() -> bool,
+    hangs: bool,
 ) -> (i32, i32) {
     let (width, height) = (home.right - home.left, home.bottom - home.top);
     if (width, height) == size {
@@ -363,7 +365,12 @@ fn resized_home(
     } else {
         home.left
     };
-    (x, home.bottom - size.1)
+    let y = if hangs {
+        home.top
+    } else {
+        home.bottom - size.1
+    };
+    (x, y)
 }
 
 /// Whether Windows itself placed the window, now `rect`, on the primary
@@ -439,7 +446,11 @@ fn move_host(host: &Host, window: HWND, anchor: StartAnchor) -> windows::core::R
         return Ok(());
     };
     let min_top = (!crate::system::is_windows_11()).then_some(to.work_top);
-    let at = start_position(size, home, primary.screen, to.screen, anchor, min_top);
+    let at = if crate::taskbar::is_at_top(primary.screen) {
+        hanging_start_position(size.0, home, primary.screen, to.screen)
+    } else {
+        start_position(size, home, primary.screen, to.screen, anchor, min_top)
+    };
     if current == at {
         return Ok(());
     }
@@ -838,6 +849,17 @@ fn start_position(
         y = y.max(top_limit.min(default_y));
     }
     (x, y)
+}
+
+/// Start's host with the Windows taskbar at the top, as Windows 11 26H2
+/// allows: Start then hangs from there, so its host stays as far below the
+/// display's top as Windows leaves it. Lifted over a bottom dock, its card
+/// went behind the taskbar (#475).
+fn hanging_start_position(width: i32, home: (i32, i32), primary: RECT, to: RECT) -> (i32, i32) {
+    (
+        start_left(width, home.0, primary, to),
+        to.top + (home.1 - primary.top),
+    )
 }
 
 /// The left edge of a host `width` wide on `to`, whose left edge Windows put
@@ -1329,7 +1351,7 @@ mod tests {
             right: 2209,
             bottom: 2076,
         };
-        let resized = |home, size, left| resized_home(home, size, primary, || left);
+        let resized = |home, size, left| resized_home(home, size, primary, || left, false);
         assert_eq!(resized(narrow, (578, 1558), false), (1631, 518));
         assert_eq!(resized(narrow, (1502, 1558), false), (1169, 518));
         // Aligned to the left, the left edge stays.
@@ -1435,6 +1457,35 @@ mod tests {
         assert_eq!(
             start_position(size, home, primary, primary, left_dock, None),
             home
+        );
+    }
+
+    #[test]
+    fn start_under_a_taskbar_at_the_top_is_never_lifted() {
+        let primary = RECT {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1080,
+        };
+        let above = RECT {
+            top: -1440,
+            right: 2560,
+            bottom: 0,
+            ..primary
+        };
+        // The host spans the work area under a 32 px taskbar.
+        let home = (0, 32);
+        assert_eq!(hanging_start_position(1920, home, primary, primary), home);
+        assert_eq!(
+            hanging_start_position(1920, home, primary, above),
+            (320, -1408)
+        );
+        // Search, sized once shown, hangs from the same place.
+        let host = RECT { top: 32, ..primary };
+        assert_eq!(
+            resized_home(host, (800, 700), primary, || false, true),
+            (560, 32)
         );
     }
 

@@ -970,6 +970,7 @@ impl MenuBar {
                 | Language::Ru
                 | Language::Tr
                 | Language::It
+                | Language::Id
         );
         let share = |label: &str, value: Option<u8>| {
             value.map_or_else(|| format!("{label} —"), |value| format!("{label} {value}%"))
