@@ -145,8 +145,6 @@
   "menuBarPlayerStyle": "Design du lecteur",
   "menuBarPlayerStyleClassic": "Classique",
   "menuBarPlayerStyleCard": "Carte",
-  "menuBarIslandMerged": "Se déployer d’un seul tenant",
-  "menuBarIslandMergedHint": "L’île grandit avec son panneau d’un seul tenant et suit le thème de Muelle.",
   "menuBarIslandCoverTint": "Couleur de la chanson",
   "menuBarIslandCoverTintHint": "L'île déployée prend la couleur de la pochette au lieu du thème.",
   "menuBarIslandDarkPopups": "Panneaux sombres comme l'île",

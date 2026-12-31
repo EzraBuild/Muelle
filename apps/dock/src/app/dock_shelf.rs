@@ -86,7 +86,8 @@ impl App {
         if current == folders {
             return;
         }
-        // The old one stops before the new one starts: no file twice.
+        // Stopped first: the old one keeps nothing from here on, so no file
+        // comes twice.
         self.dock_shelf.watch = None;
         self.dock_shelf.watch = crate::shelf_watch::Watch::start(folders.0, folders.1);
     }

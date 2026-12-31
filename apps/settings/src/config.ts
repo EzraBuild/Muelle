@@ -425,8 +425,6 @@ export interface Config {
   menuBarUsageInnerSpacing?: number;
   /** The player's popup; "classic" unless chosen. */
   menuBarPlayerStyle?: PlayerStyle;
-  /** The notch grows as one piece with its panel; on by default. */
-  menuBarIslandMerged?: boolean;
   menuBarIslandCoverTint?: boolean;
   /** Media and AI usage popups use the island's deep dark surface; on by default. */
   menuBarIslandDarkPopups?: boolean;

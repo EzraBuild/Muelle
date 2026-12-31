@@ -145,8 +145,6 @@
   "menuBarPlayerStyle": "Player design",
   "menuBarPlayerStyleClassic": "Classic",
   "menuBarPlayerStyleCard": "Card",
-  "menuBarIslandMerged": "Expand as one piece",
-  "menuBarIslandMergedHint": "The island grows with its panel as one piece, matching your Muelle theme.",
   "menuBarIslandCoverTint": "Song's colour",
   "menuBarIslandCoverTintHint": "The expanded island takes the colour of the song's cover instead of the theme.",
   "menuBarIslandDarkPopups": "Dark island popups",

@@ -15,7 +15,11 @@ use std::{
     fs::{self, OpenOptions},
     os::windows::fs::OpenOptionsExt,
     path::{Path, PathBuf},
-    thread::{self, JoinHandle},
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+    thread,
     time::{Duration, Instant},
 };
 
@@ -58,8 +62,31 @@ const IMAGES: [&str; 12] = [
 pub struct Watch {
     /// Which folders: captures, downloads.
     folders: (bool, bool),
-    stop: HANDLE,
-    worker: Option<JoinHandle<()>>,
+    stop: Arc<Stop>,
+}
+
+/// Tells the worker to end. Nobody waits for it: a folder on a slow network
+/// drive can hold it for long, and the UI thread stops it.
+struct Stop {
+    /// Wakes the worker.
+    event: HANDLE,
+    /// From here on nothing it finds is kept.
+    stopped: AtomicBool,
+}
+
+// SAFETY: Event handles can be signalled and waited on from any thread, and
+// this one is closed only when neither side holds it.
+unsafe impl Send for Stop {}
+// SAFETY: As above.
+unsafe impl Sync for Stop {}
+
+impl Drop for Stop {
+    fn drop(&mut self) {
+        // SAFETY: Our own event; the last holder closes it.
+        unsafe {
+            let _ = CloseHandle(self.event);
+        }
+    }
 }
 
 impl Watch {
@@ -69,32 +96,24 @@ impl Watch {
         if !screenshots && !downloads {
             return None;
         }
-        // SAFETY: An unnamed manual-reset event, closed in `drop`.
-        let stop = unsafe { CreateEventW(None, true, false, None) }
+        // SAFETY: An unnamed manual-reset event, closed by `Stop`.
+        let event = unsafe { CreateEventW(None, true, false, None) }
             .inspect_err(|error| log(&format!("evento: {error}")))
             .ok()?;
-        let event = SendHandle(stop);
-        let spawned = thread::Builder::new()
+        let stop = Arc::new(Stop {
+            event,
+            stopped: AtomicBool::new(false),
+        });
+        let worker = stop.clone();
+        thread::Builder::new()
             .name("muelle-shelf-watch".into())
-            .spawn(move || {
-                let event = event;
-                run(event.0, screenshots, downloads);
-            });
-        match spawned {
-            Ok(worker) => Some(Self {
-                folders: (screenshots, downloads),
-                stop,
-                worker: Some(worker),
-            }),
-            Err(error) => {
-                log(&format!("no se pudo empezar: {error}"));
-                // SAFETY: Created above and not shared with any thread.
-                unsafe {
-                    let _ = CloseHandle(stop);
-                }
-                None
-            }
-        }
+            .spawn(move || run(&worker, screenshots, downloads))
+            .inspect_err(|error| log(&format!("no se pudo empezar: {error}")))
+            .ok()?;
+        Some(Self {
+            folders: (screenshots, downloads),
+            stop,
+        })
     }
 
     /// The folders it follows: captures, downloads.
@@ -105,26 +124,13 @@ impl Watch {
 
 impl Drop for Watch {
     fn drop(&mut self) {
-        // SAFETY: Our own event; the worker wakes at once and returns.
+        self.stop.stopped.store(true, Ordering::Release);
+        // SAFETY: Our own event, open while `stop` is held.
         unsafe {
-            let _ = SetEvent(self.stop);
-        }
-        if let Some(worker) = self.worker.take() {
-            let _ = worker.join();
-        }
-        // SAFETY: The worker that waited on it has returned.
-        unsafe {
-            let _ = CloseHandle(self.stop);
+            let _ = SetEvent(self.stop.event);
         }
     }
 }
-
-/// A kernel handle moved to the worker, which only waits on it.
-struct SendHandle(HANDLE);
-
-// SAFETY: Event handles can be waited on from any thread; `Watch` closes it
-// only after the worker returns.
-unsafe impl Send for SendHandle {}
 
 fn log(message: &str) {
     muelle_shell::log::line(&format!("estantería automática: {message}"));
@@ -420,7 +426,7 @@ impl Drop for Folder {
     }
 }
 
-fn run(stop: HANDLE, screenshots: bool, downloads: bool) {
+fn run(stop: &Stop, screenshots: bool, downloads: bool) {
     let mut folders: Vec<Box<Folder>> = Vec::new();
     if screenshots {
         match muelle_shell::system::screenshots_folder() {
@@ -441,7 +447,7 @@ fn run(stop: HANDLE, screenshots: bool, downloads: bool) {
     }
     let mut waiting = Waiting::default();
     loop {
-        let handles: Vec<HANDLE> = std::iter::once(stop)
+        let handles: Vec<HANDLE> = std::iter::once(stop.event)
             .chain(folders.iter().map(|folder| folder.event))
             .collect();
         let timeout = waiting.wait(Instant::now()).map_or(INFINITE, |wait| {
@@ -472,7 +478,7 @@ fn run(stop: HANDLE, screenshots: bool, downloads: bool) {
         }
         for file in waiting.quiet(now) {
             match ready(&file.path) {
-                Ready::Yes => shelf::add_found(&file.path, file.source),
+                Ready::Yes => shelf::add_found(&file.path, file.source, &stop.stopped),
                 Ready::NotYet => waiting.retry(file, now),
                 Ready::Never => {}
             }

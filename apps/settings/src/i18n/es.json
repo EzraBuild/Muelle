@@ -145,8 +145,6 @@
   "menuBarPlayerStyle": "Diseño del reproductor",
   "menuBarPlayerStyleClassic": "Clásico",
   "menuBarPlayerStyleCard": "Tarjeta",
-  "menuBarIslandMerged": "Expandir en una sola pieza",
-  "menuBarIslandMergedHint": "La isla crece con su panel en una sola pieza, adaptándose al tema de Muelle.",
   "menuBarIslandCoverTint": "Color de la canción",
   "menuBarIslandCoverTintHint": "La isla expandida toma el color de la carátula en lugar del tema.",
   "menuBarIslandDarkPopups": "Popups oscuros como la isla",

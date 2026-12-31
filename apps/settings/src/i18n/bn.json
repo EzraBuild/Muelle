@@ -145,8 +145,6 @@
   "menuBarPlayerStyle": "প্লেয়ারের ডিজাইন",
   "menuBarPlayerStyleClassic": "ক্লাসিক",
   "menuBarPlayerStyleCard": "কার্ড",
-  "menuBarIslandMerged": "এক খণ্ড হিসেবে প্রসারিত করুন",
-  "menuBarIslandMergedHint": "আইল্যান্ড তার প্যানেলের সঙ্গে এক টুকরো হিসেবে বড় হয় এবং Muelle-এর থিম অনুসরণ করে।",
   "menuBarIslandCoverTint": "গানের রং",
   "menuBarIslandCoverTintHint": "প্রসারিত আইল্যান্ড থিমের বদলে গানের কভারের রং নেয়।",
   "menuBarIslandDarkPopups": "আইল্যান্ডের মতো গাঢ় পপআপ",

@@ -145,8 +145,6 @@
   "menuBarPlayerStyle": "Aspetto del lettore",
   "menuBarPlayerStyleClassic": "Classico",
   "menuBarPlayerStyleCard": "Scheda",
-  "menuBarIslandMerged": "Espandi in un unico pezzo",
-  "menuBarIslandMergedHint": "L'isola cresce insieme al suo pannello, con il tema di Muelle.",
   "menuBarIslandCoverTint": "Colore del brano",
   "menuBarIslandCoverTintHint": "L'isola espansa prende il colore della copertina del brano invece di quello del tema.",
   "menuBarIslandDarkPopups": "Pannelli dell'isola scuri",

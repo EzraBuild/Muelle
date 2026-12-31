@@ -145,8 +145,6 @@
   "menuBarPlayerStyle": "播放器样式",
   "menuBarPlayerStyleClassic": "经典",
   "menuBarPlayerStyleCard": "卡片",
-  "menuBarIslandMerged": "整体展开",
-  "menuBarIslandMergedHint": "灵动岛与面板作为整体一起扩展，并跟随 Muelle 主题样式。",
   "menuBarIslandCoverTint": "歌曲颜色",
   "menuBarIslandCoverTintHint": "展开的灵动岛使用歌曲封面的颜色，而不是主题。",
   "menuBarIslandDarkPopups": "与灵动岛一致的深色弹窗",

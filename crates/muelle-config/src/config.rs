@@ -242,8 +242,6 @@ pub struct Config {
     /// Which phrase shows: its place in the list, counted on from the hour or
     /// the day while they change by themselves (see the Dock's `quote`).
     pub quote_offset: u8,
-    /// The notch grows into its popup, as one piece.
-    pub menu_bar_island_merged: bool,
     /// The grown notch takes the colour of what is playing, as a solid shape,
     /// instead of the theme's material.
     pub menu_bar_island_cover_tint: bool,
@@ -789,7 +787,6 @@ impl Default for Config {
             quotes: Vec::new(),
             quote_change: QuoteChange::Never,
             quote_offset: 0,
-            menu_bar_island_merged: true,
             menu_bar_island_cover_tint: false,
             menu_bar_island_dark_popups: true,
             menu_bar_island_ai_notices: true,

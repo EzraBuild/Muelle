@@ -145,8 +145,6 @@
   "menuBarPlayerStyle": "플레이어 디자인",
   "menuBarPlayerStyleClassic": "클래식",
   "menuBarPlayerStyleCard": "카드",
-  "menuBarIslandMerged": "하나로 이어서 펼치기",
-  "menuBarIslandMergedHint": "아일랜드가 패널과 하나로 이어져 커지며 Muelle 테마에 맞춰집니다.",
   "menuBarIslandCoverTint": "노래 색상",
   "menuBarIslandCoverTintHint": "확장된 아일랜드가 테마 대신 앨범 커버 색상을 사용합니다.",
   "menuBarIslandDarkPopups": "아일랜드와 같은 어두운 팝업",

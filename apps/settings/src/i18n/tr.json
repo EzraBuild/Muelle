@@ -145,8 +145,6 @@
   "menuBarPlayerStyle": "Oynatıcı tasarımı",
   "menuBarPlayerStyleClassic": "Klasik",
   "menuBarPlayerStyleCard": "Kart",
-  "menuBarIslandMerged": "Tek parça olarak genişlet",
-  "menuBarIslandMergedHint": "Ada, Muelle temanıza uygun olarak paneliyle birlikte tek parça hâlinde büyür.",
   "menuBarIslandCoverTint": "Şarkının rengi",
   "menuBarIslandCoverTintHint": "Genişletilmiş ada, tema yerine şarkı kapağının rengini alır.",
   "menuBarIslandDarkPopups": "Koyu ada pencereleri",

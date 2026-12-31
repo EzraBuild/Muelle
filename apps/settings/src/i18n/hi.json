@@ -145,8 +145,6 @@
   "menuBarPlayerStyle": "प्लेयर का डिज़ाइन",
   "menuBarPlayerStyleClassic": "क्लासिक",
   "menuBarPlayerStyleCard": "कार्ड",
-  "menuBarIslandMerged": "एक ही टुकड़े में फैलाएँ",
-  "menuBarIslandMergedHint": "आइलैंड अपने पैनल के साथ एक ही हिस्से में बढ़ता है और Muelle की थीम के अनुसार ढलता है।",
   "menuBarIslandCoverTint": "गाने का रंग",
   "menuBarIslandCoverTintHint": "फैला हुआ आइलैंड थीम की जगह गाने के कवर का रंग लेता है।",
   "menuBarIslandDarkPopups": "आइलैंड जैसे डार्क पॉपअप",

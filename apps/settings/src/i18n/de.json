@@ -145,8 +145,6 @@
   "menuBarPlayerStyle": "Player-Design",
   "menuBarPlayerStyleClassic": "Klassisch",
   "menuBarPlayerStyleCard": "Karte",
-  "menuBarIslandMerged": "Als Einheit erweitern",
-  "menuBarIslandMergedHint": "Das Island wächst zusammen mit seinem Bedienfeld, passend zu deinem Muelle-Design.",
   "menuBarIslandCoverTint": "Coverfarbe",
   "menuBarIslandCoverTintHint": "Das erweiterte Island übernimmt die Farbe des Titelcovers statt die des Designs.",
   "menuBarIslandDarkPopups": "Dunkle Island-Fenster",

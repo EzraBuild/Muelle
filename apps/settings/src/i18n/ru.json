@@ -145,8 +145,6 @@
   "menuBarPlayerStyle": "Дизайн плеера",
   "menuBarPlayerStyleClassic": "Классический",
   "menuBarPlayerStyleCard": "Карточка",
-  "menuBarIslandMerged": "Раскрывать единым блоком",
-  "menuBarIslandMergedHint": "Островок растёт вместе с панелью единым блоком и подстраивается под тему Muelle.",
   "menuBarIslandCoverTint": "Цвет песни",
   "menuBarIslandCoverTintHint": "Раскрытый остров принимает цвет обложки вместо темы.",
   "menuBarIslandDarkPopups": "Тёмные всплывающие окна островка",

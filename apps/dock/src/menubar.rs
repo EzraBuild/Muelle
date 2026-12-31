@@ -215,6 +215,8 @@ pub(crate) const NOTICE_HEIGHT: f32 = 46.0;
 pub(crate) const PLAYER_SOURCE_HEIGHT: f32 = 28.0;
 pub(crate) const PANEL_RADIUS: f32 = 18.0;
 pub(crate) const PANEL_SHADOW_MARGIN: f32 = 20.0;
+/// The same at its sides, where the shadow does not reach as far.
+const PANEL_SHADOW_SIDE: f32 = 12.0;
 const WM_POWERBROADCAST: u32 = 0x0218;
 const WM_MOUSELEAVE: u32 = 0x02A3;
 /// AppBar notifications need a message id; the bar ignores them.
@@ -347,7 +349,6 @@ pub struct MenuBarWidgets {
     pub clock_size: u8,
     /// Claude Code notices under the island.
     pub claude_notices: bool,
-    pub island_merged: bool,
     /// The grown notch in the cover's colour.
     pub island_cover_tint: bool,
     /// Media and AI usage popups use the same deep dark surface as the island.
@@ -383,7 +384,6 @@ impl Default for MenuBarWidgets {
             clock_format: ClockFormat::Full,
             clock_size: 13,
             claude_notices: false,
-            island_merged: false,
             island_cover_tint: false,
             island_dark_popups: false,
             shelf: false,
@@ -1190,6 +1190,9 @@ pub struct MenuBar {
     closed_island: Span,
     /// Last window rectangle and visibility applied via `SetWindowPos`.
     placed_window: Option<(RECT, bool)>,
+    /// The popup's part of the window, in its own pixels, while the rest
+    /// beside it is cut off; `None` for a whole window (`sync_window_region`).
+    window_region: Option<RECT>,
     /// Whether `SHRINK_WINDOW` is queued to trim the HWND back to `visual_height`.
     pending_shrink: bool,
     panel_span: Span,

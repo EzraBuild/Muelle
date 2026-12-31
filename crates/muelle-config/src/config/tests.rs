@@ -954,11 +954,3 @@ fn the_dock_quote_is_opt_in_and_takes_no_room_without_phrases() {
     assert_eq!(shown.dock_widgets()[0], Quote);
     assert!(shown.dock_widgets().contains(&Clock));
 }
-
-#[test]
-fn merged_island_is_enabled_by_default_and_can_be_disabled() {
-    let read = |json: &str| serde_json::from_str::<Config>(json).unwrap_or_default();
-    assert!(Config::default().menu_bar_island_merged);
-    assert!(read("{}").menu_bar_island_merged);
-    assert!(!read(r#"{"menuBarIslandMerged":false}"#).menu_bar_island_merged);
-}

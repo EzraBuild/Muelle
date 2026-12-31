@@ -145,8 +145,6 @@
   "menuBarPlayerStyle": "طرح پخش‌کننده",
   "menuBarPlayerStyleClassic": "کلاسیک",
   "menuBarPlayerStyleCard": "کارت",
-  "menuBarIslandMerged": "گسترش به‌صورت یکپارچه",
-  "menuBarIslandMergedHint": "جزیره همراه با پنلش به‌صورت یکپارچه بزرگ می‌شود و با تم Muelle شما هماهنگ می‌ماند.",
   "menuBarIslandCoverTint": "رنگ آهنگ",
   "menuBarIslandCoverTintHint": "جزیرهٔ گسترش‌یافته به‌جای تم، رنگ جلد آهنگ را می‌گیرد.",
   "menuBarIslandDarkPopups": "پنجره‌های بازشوی تیرهٔ جزیره",

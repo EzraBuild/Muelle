@@ -2702,17 +2702,6 @@ export function App() {
                     />
                   </SubRow>
                   <SubRow
-                    label={t.menuBarIslandMerged}
-                    hint={t.menuBarIslandMergedHint}
-                    open={islandShown && config.menuBarIslandStyle !== "bubble"}
-                  >
-                    <Toggle
-                      label={t.menuBarIslandMerged}
-                      checked={config.menuBarIslandMerged ?? true}
-                      onChange={(menuBarIslandMerged) => update({ menuBarIslandMerged })}
-                    />
-                  </SubRow>
-                  <SubRow
                     label={t.menuBarIslandCoverTint}
                     hint={t.menuBarIslandCoverTintHint}
                     open={islandShown}

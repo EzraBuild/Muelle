@@ -145,8 +145,6 @@
   "menuBarPlayerStyle": "تصميم المشغّل",
   "menuBarPlayerStyleClassic": "كلاسيكي",
   "menuBarPlayerStyleCard": "بطاقة",
-  "menuBarIslandMerged": "التوسّع كقطعة واحدة",
-  "menuBarIslandMergedHint": "تكبر الجزيرة مع لوحتها كقطعة واحدة وتطابق سمة Muelle.",
   "menuBarIslandCoverTint": "لون الأغنية",
   "menuBarIslandCoverTintHint": "تأخذ الجزيرة الموسّعة لون غلاف الأغنية بدلاً من السمة.",
   "menuBarIslandDarkPopups": "نوافذ الجزيرة الداكنة",

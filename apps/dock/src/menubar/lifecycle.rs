@@ -270,6 +270,7 @@ impl MenuBar {
             shelf_pulse: None,
             closed_island: Span::default(),
             placed_window: None,
+            window_region: None,
             pending_shrink: false,
             panel_span: Span::default(),
             walk_span: Span::default(),
