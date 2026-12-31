@@ -259,6 +259,12 @@ pub struct Config {
     /// be dragged into another app later. Emptied when the dock quits. Off by
     /// default: it shows nothing until it is enabled and a file is dropped.
     pub menu_bar_shelf: bool,
+    /// New captures saved in `Pictures\Screenshots` go to the shelf by
+    /// themselves. Off by default; only while the shelf takes files.
+    pub shelf_auto_screenshots: bool,
+    /// New images saved in Downloads go to the shelf by themselves. Off by
+    /// default; only while the shelf takes files.
+    pub shelf_auto_downloads: bool,
     /// Opt-in peripheral monitoring. Off means no accessory reader or queries.
     pub accessory_battery: bool,
     /// Weather card; enabled by default.
@@ -394,6 +400,17 @@ impl Config {
     #[must_use]
     pub fn shelf(&self) -> bool {
         (self.menu_bar && self.menu_bar_shelf) || self.dock_shelf
+    }
+
+    /// Which folders feed the shelf by themselves: new captures, new
+    /// downloaded images. Neither while nothing takes files for it.
+    #[must_use]
+    pub fn shelf_auto(&self) -> (bool, bool) {
+        let shelf = self.shelf();
+        (
+            shelf && self.shelf_auto_screenshots,
+            shelf && self.shelf_auto_downloads,
+        )
     }
 
     /// The cards shown at the Dock's end, in their saved order. A card the
@@ -778,6 +795,8 @@ impl Default for Config {
             menu_bar_island_ai_notices: true,
             menu_bar_island_ai_notices_sound: false,
             menu_bar_shelf: false,
+            shelf_auto_screenshots: false,
+            shelf_auto_downloads: false,
             menu_bar_clock_target: None,
             menu_bar_circle: true,
             menu_bar_circle_menu: true,

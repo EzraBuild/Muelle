@@ -170,6 +170,8 @@ const INPUT_EVERY_MS: u32 = 250;
 const SECONDS_TIMER: usize = 13;
 /// Throttles per-app CoreAudio volume writes during mixer slider dragging.
 const APP_VOLUME_TIMER: usize = 14;
+/// Closes the notice of a file that came to the shelf by itself.
+const SHELF_NOTICE_TIMER: usize = 15;
 const PANEL_CLOSE_MS: u32 = 140;
 const PANEL_CLOSE_FALLBACK_MS: u32 = PANEL_CLOSE_MS + 140;
 const PANEL_CLOSE_DONE: u32 = WM_APP + 36;
@@ -436,7 +438,7 @@ struct Look {
     usage_enabled: bool,
     active_providers: ActiveProviders,
     panel: Option<Island>,
-    notice: Option<crate::claude::Notice>,
+    notice: Option<notice::IslandNotice>,
     usage_refreshing: bool,
     track: Option<Track>,
     library: media::LibrarySnapshot,
@@ -1176,9 +1178,14 @@ pub struct MenuBar {
     previous_reveal: Option<merged::Reveal>,
     /// When the grown notch last started opening, and from what.
     opening: Option<(Instant, merged::Reveal)>,
-    notice: Option<crate::claude::Notice>,
+    notice: Option<notice::IslandNotice>,
     /// The notice is on its way out.
     notice_closing: bool,
+    /// The last file that came to the shelf by itself and was told of.
+    shelf_told: u64,
+    /// The capsule's pulse for the file that came last (its serial), and
+    /// when it started.
+    shelf_pulse: Option<(u64, Instant)>,
     /// The island's own extent, where the grown notch closes to.
     closed_island: Span,
     /// Last window rectangle and visibility applied via `SetWindowPos`.

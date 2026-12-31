@@ -58,6 +58,45 @@ fn island_shelf_defaults_to_off_and_explicit_on_is_preserved() -> Result<(), ser
 }
 
 #[test]
+fn the_shelf_fills_itself_only_when_asked_and_while_it_takes_files() -> Result<(), serde_json::Error>
+{
+    let missing: Config = serde_json::from_str("{}")?;
+    assert!(!missing.shelf_auto_screenshots);
+    assert!(!missing.shelf_auto_downloads);
+    assert_eq!(missing.shelf_auto(), (false, false));
+
+    let chosen: Config = serde_json::from_str(
+        r#"{"menuBar":true,"menuBarShelf":true,"shelfAutoScreenshots":true,"shelfAutoDownloads":true}"#,
+    )?;
+    assert_eq!(chosen.shelf_auto(), (true, true));
+    let saved = serde_json::to_value(&chosen)?;
+    assert_eq!(
+        saved.get("shelfAutoScreenshots"),
+        Some(&serde_json::json!(true))
+    );
+    assert_eq!(
+        saved.get("shelfAutoDownloads"),
+        Some(&serde_json::json!(true))
+    );
+
+    // Nothing takes files: nothing is watched, but the choice is kept.
+    let no_shelf = Config {
+        menu_bar_shelf: false,
+        ..chosen.clone()
+    };
+    assert_eq!(no_shelf.shelf_auto(), (false, false));
+    assert!(no_shelf.shelf_auto_screenshots);
+    // The Dock's card takes them as well.
+    let dock_only = Config {
+        dock_shelf: true,
+        shelf_auto_downloads: false,
+        ..no_shelf
+    };
+    assert_eq!(dock_only.shelf_auto(), (true, false));
+    Ok(())
+}
+
+#[test]
 fn dark_island_popups_default_to_on_and_explicit_off_is_preserved() -> Result<(), serde_json::Error>
 {
     let missing: Config = serde_json::from_str("{}")?;

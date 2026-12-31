@@ -266,6 +266,8 @@ impl MenuBar {
             opening: None,
             notice: None,
             notice_closing: false,
+            shelf_told: 0,
+            shelf_pulse: None,
             closed_island: Span::default(),
             placed_window: None,
             pending_shrink: false,
