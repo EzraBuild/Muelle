@@ -171,6 +171,7 @@ export const settingsText = {
     "Cài đặt Muelle",
     "Bạn cũng có thể nhấp chuột phải vào Start, Tải xuống hoặc Thùng rác trong Muelle và chọn Gỡ khỏi Dock.",
     "Chỉ là giá trị minh họa; khả năng hỗ trợ tùy thuộc vào thiết bị.",
+  ),
   it: preview(
     it,
     "Impostazioni di Muelle",
