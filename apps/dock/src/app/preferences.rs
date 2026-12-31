@@ -441,6 +441,7 @@ impl App {
         self.sync_dock_status_watchers();
         self.sync_usage_monitor();
         self.sync_shelf_listener();
+        self.sync_shelf_watch();
         if !self.config.menu_bar {
             self.menubar = None;
         } else if self.menubar.is_none() {

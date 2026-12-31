@@ -7,7 +7,9 @@
 //! crashed deletes what was left when it starts again (`reset`).
 //!
 //! Copies and thumbnails are made on a worker thread, never on the UI thread;
-//! the bar hears of every change through [`CHANGED`].
+//! the bar hears of every change through [`CHANGED`]. Files can also come by
+//! themselves, from the folders `shelf_watch` follows: new captures and
+//! downloaded images ([`add_found`]).
 
 use std::{
     env, fs,
@@ -17,6 +19,7 @@ use std::{
         atomic::{AtomicBool, AtomicIsize, Ordering},
     },
     thread,
+    time::Instant,
 };
 
 use muelle_shell::icons::IconImage;
@@ -64,6 +67,29 @@ impl PartialEq for Thumbnail {
     }
 }
 
+/// Where a file on the shelf came from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Source {
+    /// Dropped on the bar or on the Dock's card.
+    Dropped,
+    /// A new capture in the screenshots folder.
+    Screenshot,
+    /// A new image in Downloads.
+    Download,
+}
+
+/// A file that came by itself and is ready on the shelf: the island tells of
+/// it and the capsule pulses. `serial` tells one arrival from the next.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Arrival {
+    pub serial: u64,
+    /// When it was ready.
+    pub at: Instant,
+    pub source: Source,
+    pub name: String,
+    pub thumbnail: Option<Thumbnail>,
+}
+
 /// What the bar shows of a file on the shelf.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Item {
@@ -77,9 +103,12 @@ pub struct Item {
 /// The shelf as the bar draws it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Snapshot {
+    /// The newest first.
     pub items: Vec<Item>,
     /// Why files of the last drop were left out, until the shelf changes.
     pub skipped: Option<Skipped>,
+    /// The last file that came by itself, once ready.
+    pub arrival: Option<Arrival>,
 }
 
 struct Entry {
@@ -87,18 +116,24 @@ struct Entry {
     /// The copy, inside `root()`.
     path: PathBuf,
     bytes: u64,
+    source: Source,
 }
 
 struct State {
+    /// The oldest first, as they were added.
     entries: Vec<Entry>,
     next_id: u64,
     skipped: Option<Skipped>,
+    arrival: Option<Arrival>,
+    next_arrival: u64,
 }
 
 static STATE: Mutex<State> = Mutex::new(State {
     entries: Vec::new(),
     next_id: 1,
     skipped: None,
+    arrival: None,
+    next_arrival: 1,
 });
 /// The windows told of changes, by `Listener`; 0 for none.
 static LISTENERS: [AtomicIsize; 2] = [AtomicIsize::new(0), AtomicIsize::new(0)];
@@ -150,9 +185,11 @@ pub fn snapshot() -> Snapshot {
         items: state
             .entries
             .iter()
+            .rev()
             .map(|entry| entry.item.clone())
             .collect(),
         skipped: state.skipped,
+        arrival: state.arrival.clone(),
     }
 }
 
@@ -213,40 +250,85 @@ struct Job {
     target: PathBuf,
 }
 
+fn kind(path: &str) -> Kind {
+    match fs::metadata(path) {
+        Ok(meta) if meta.is_dir() => Kind::Folder,
+        Ok(meta) => Kind::File(meta.len()),
+        Err(_) => Kind::Missing,
+    }
+}
+
+fn file_name(path: &str) -> String {
+    Path::new(path).file_name().map_or_else(
+        || path.to_owned(),
+        |name| name.to_string_lossy().into_owned(),
+    )
+}
+
+/// Whether a file of `name` and `bytes` is already on the shelf: one found
+/// again, or a copy dragged out of the shelf into a followed folder.
+fn kept<'a>(mut shelf: impl Iterator<Item = (&'a str, u64)>, name: &str, bytes: u64) -> bool {
+    shelf.any(|(kept, size)| size == bytes && kept.eq_ignore_ascii_case(name))
+}
+
 /// Keeps copies of the files among `paths` that fit, copying them on a
 /// worker. Reads only their sizes here.
 pub fn add(paths: Vec<String>) {
     if DRAGGING.load(Ordering::Relaxed) {
         return;
     }
-    let Some(root) = root() else {
-        return;
-    };
     let candidates = paths
         .into_iter()
         .map(|path| {
-            let kind = match fs::metadata(&path) {
-                Ok(meta) if meta.is_dir() => Kind::Folder,
-                Ok(meta) => Kind::File(meta.len()),
-                Err(_) => Kind::Missing,
-            };
+            let kind = kind(&path);
             (path, kind)
         })
         .collect();
+    keep(candidates, Source::Dropped);
+}
+
+/// Keeps a copy of `path`, a new file in a followed folder, unless it is
+/// already on the shelf. What is left out only goes to the log: the user
+/// did not drop it.
+pub fn add_found(path: &Path, source: Source) {
+    let path = path.to_string_lossy().into_owned();
+    let kind = kind(&path);
+    if let Kind::File(bytes) = kind {
+        let name = file_name(&path);
+        let state = state();
+        let shelf = state
+            .entries
+            .iter()
+            .map(|entry| (entry.item.name.as_str(), entry.bytes));
+        if kept(shelf, &name, bytes) {
+            return;
+        }
+    }
+    keep(vec![(path, kind)], source);
+}
+
+fn keep(candidates: Vec<(String, Kind)>, source: Source) {
+    let Some(root) = root() else {
+        return;
+    };
     let jobs: Vec<Job> = {
         let mut state = state();
         let bytes = state.entries.iter().map(|entry| entry.bytes).sum();
-        let (taken, skipped) = admit(candidates, state.entries.len(), bytes);
-        state.skipped = skipped;
+        let (taken, skipped) = admit(candidates.clone(), state.entries.len(), bytes);
+        if source == Source::Dropped {
+            state.skipped = skipped;
+        } else if let Some(reason) = skipped {
+            let names: Vec<&str> = candidates.iter().map(|(path, _)| path.as_str()).collect();
+            muelle_shell::log::line(&format!(
+                "estantería: no se añadió {names:?} ({source:?}): {reason:?}"
+            ));
+        }
         taken
             .into_iter()
-            .map(|(source, bytes)| {
+            .map(|(path, bytes)| {
                 let id = state.next_id;
                 state.next_id += 1;
-                let name = Path::new(&source).file_name().map_or_else(
-                    || source.clone(),
-                    |name| name.to_string_lossy().into_owned(),
-                );
+                let name = file_name(&path);
                 let target = root.join(id.to_string()).join(&name);
                 state.entries.push(Entry {
                     item: Item {
@@ -257,10 +339,11 @@ pub fn add(paths: Vec<String>) {
                     },
                     path: target.clone(),
                     bytes,
+                    source,
                 });
                 Job {
                     id,
-                    source: PathBuf::from(source),
+                    source: PathBuf::from(path),
                     target,
                 }
             })
@@ -275,7 +358,9 @@ pub fn add(paths: Vec<String>) {
             muelle_shell::log::line(&format!("estantería: no se pudo copiar: {error}"));
             let mut state = state();
             state.entries.retain(|entry| !ids.contains(&entry.item.id));
-            state.skipped = Some(Skipped::Failed);
+            if source == Source::Dropped {
+                state.skipped = Some(Skipped::Failed);
+            }
         }
     }
     notify();
@@ -305,6 +390,7 @@ fn copy_all(jobs: Vec<Job>) {
             .map(|image| Thumbnail(Arc::new(image)));
         let stale = {
             let mut state = state();
+            let state = &mut *state;
             match state
                 .entries
                 .iter_mut()
@@ -313,11 +399,25 @@ fn copy_all(jobs: Vec<Job>) {
                 Some(entry) if copied.is_ok() => {
                     entry.item.copying = false;
                     entry.item.thumbnail = thumbnail;
+                    if entry.source != Source::Dropped {
+                        state.arrival = Some(Arrival {
+                            serial: state.next_arrival,
+                            at: Instant::now(),
+                            source: entry.source,
+                            name: entry.item.name.clone(),
+                            thumbnail: entry.item.thumbnail.clone(),
+                        });
+                        state.next_arrival += 1;
+                    }
                     false
                 }
-                Some(_) => {
+                Some(entry) => {
+                    // Only a drop tells why: the rest is in the log above.
+                    let dropped = entry.source == Source::Dropped;
                     state.entries.retain(|entry| entry.item.id != job.id);
-                    state.skipped = Some(Skipped::Failed);
+                    if dropped {
+                        state.skipped = Some(Skipped::Failed);
+                    }
                     true
                 }
                 // Removed, or the shelf emptied, while it was being copied.
@@ -372,6 +472,7 @@ pub fn clear() {
         let had = !state.entries.is_empty() || state.skipped.is_some();
         state.entries.clear();
         state.skipped = None;
+        state.arrival = None;
         had
     };
     reset();
@@ -476,6 +577,19 @@ mod tests {
         let (taken, skipped) = admit(vec![file("huge.iso", u64::MAX)], 0, u64::MAX - 1);
         assert!(taken.is_empty());
         assert_eq!(skipped, Some(Skipped::TooLarge));
+    }
+
+    #[test]
+    fn a_file_found_again_or_dragged_back_out_is_not_kept_twice() {
+        let shelf = [("Captura 2026-12-30 101500.png", 120_000), ("cat.jpg", 9)];
+        let on_shelf = || shelf.iter().map(|&(name, bytes)| (name, bytes));
+        assert!(kept(on_shelf(), "Captura 2026-12-30 101500.png", 120_000));
+        // Windows names are not case-sensitive.
+        assert!(kept(on_shelf(), "CAT.JPG", 9));
+        // Another file under the same name is a new one.
+        assert!(!kept(on_shelf(), "cat.jpg", 10));
+        assert!(!kept(on_shelf(), "dog.jpg", 9));
+        assert!(!kept(std::iter::empty(), "cat.jpg", 9));
     }
 
     #[test]

@@ -6,6 +6,26 @@ copies the section of the version being published into the GitHub release.
 Cada versión lista sus cambios en inglés y en español. El flujo de publicación
 copia la sección de la versión que se publica a la release de GitHub.
 
+### English
+
+- **The shelf fills itself**: two new options under the shelf in Settings add new
+  screenshots (saved in `Pictures\Screenshots`, as Win+PrtScn and Snipping Tool do)
+  and new images saved in Downloads to the shelf by themselves, so they can be dragged
+  into another app without looking for them in Explorer. Both are off by default.
+  When one arrives the island tells of it for a moment, with a button that opens the
+  shelf, and the shelf's capsule pulses.
+- The shelf now shows the newest file first.
+
+### Español
+
+- **La estantería se llena sola**: dos opciones nuevas bajo la estantería en Ajustes
+  añaden a la estantería las capturas nuevas (guardadas en `Imágenes\Capturas de
+  pantalla`, como hacen Win+ImpPnt y Recortes) y las imágenes nuevas guardadas en
+  Descargas, para arrastrarlas a otra app sin buscarlas en el Explorador. Las dos vienen
+  desactivadas. Cuando llega una, la isla lo avisa un momento, con un botón que abre la
+  estantería, y la cápsula de la estantería late.
+- La estantería muestra ahora primero el archivo más nuevo.
+
 ## [0.1.60]
 
 ### English
