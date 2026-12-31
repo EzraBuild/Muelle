@@ -910,6 +910,13 @@
   inset: 0;
   z-index: 1;
   background:
+    linear-gradient(rgb(12 14 15 / 0.12), rgb(12 14 15 / 0.12)),
+    linear-gradient(
+      to top,
+      rgb(12 14 15 / 0.78) 0%,
+      rgb(12 14 15 / 0.28) 32%,
+      transparent 68%
+    ),
     radial-gradient(
       46% 32% at 50% 37%,
       rgb(12 14 15 / 0.42) 0%,
