@@ -6,6 +6,20 @@ copies the section of the version being published into the GitHub release.
 Cada versión lista sus cambios en inglés y en español. El flujo de publicación
 copia la sección de la versión que se publica a la release de GitHub.
 
+## [Unreleased]
+
+### English
+
+- On Windows 10, the menu bar's arrow opens the hidden tray icons at once and under the
+  arrow again. Since 0.1.56 they could take seconds, open in the top-left corner, or not
+  open at all (#463).
+
+### Español
+
+- En Windows 10, la flecha de la barra superior vuelve a abrir los iconos ocultos de la
+  bandeja al instante y debajo de ella. Desde la 0.1.56 podían tardar segundos, abrirse en
+  la esquina superior izquierda o no abrirse (#463).
+
 ## [0.1.60]
 
 ### English
