@@ -43,6 +43,11 @@ copia la sección de la versión que se publica a la release de GitHub.
   regional format is (#497).
 - The song list in the Dock's media popup no longer freezes after a click in its search
   bar, typing, or scrolling past the first songs (#498).
+- Spotlight results now have the same right-click menu as Launchpad — pin, **Run as
+  administrator**, open file location and more — and the Menu key opens it for the
+  selected result. **Run as administrator** also appears for Command Prompt, Windows
+  PowerShell and other system programs whose Start menu entry carries no shortcut
+  target (#481).
 
 ### Español
 
@@ -81,6 +86,11 @@ copia la sección de la versión que se publica a la release de GitHub.
   formato regional de Windows (#497).
 - La lista de canciones del popup multimedia del Dock ya no se congela tras un clic en su
   buscador, al escribir o al pasar de las primeras canciones (#498).
+- Los resultados de Spotlight ahora tienen el mismo menú contextual que el Launchpad
+  —anclar, **Ejecutar como administrador**, abrir la ubicación del archivo y más— y la
+  tecla Menú lo abre para el resultado seleccionado. **Ejecutar como administrador**
+  también aparece para el Símbolo del sistema, Windows PowerShell y otros programas
+  del sistema cuya entrada del menú Inicio no lleva destino de acceso directo (#481).
 
 ## [0.1.60]
 

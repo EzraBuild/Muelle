@@ -751,8 +751,15 @@ fn place(window: HWND, origin: Origin) -> windows::core::Result<()> {
         opening.hangs |= empty > 0;
         (wanted, ratio, opening.cut, empty)
     }; // Released before SetWindowPos, which can send window messages.
+    let from_bottom_dock = origin.y > area.top + (area.bottom - area.top) / 2;
     let mut at = if core_window {
-        core_window_position(monitor.screen, area, wanted, (origin.x, origin.y), margin)
+        if from_bottom_dock && wanted.1 <= origin.y.saturating_sub(area.top + margin) {
+            place_above(area, wanted, 0, (origin.x, origin.y), margin)
+        } else {
+            core_window_position(monitor.screen, area, wanted, (origin.x, origin.y), margin)
+        }
+    } else if from_bottom_dock {
+        place_above(area, wanted, empty, (origin.x, origin.y), margin)
     } else {
         hang(area, wanted, empty, (origin.x, origin.y), margin)
     };
@@ -765,7 +772,11 @@ fn place(window: HWND, origin: Origin) -> windows::core::Result<()> {
         })
         .is_some_and(|other| (other.scale - monitor.scale).abs() >= 0.01)
     {
-        at = position(area, wanted, (origin.x, origin.y), margin);
+        at = if from_bottom_dock {
+            place_above(area, wanted, 0, (origin.x, origin.y), margin)
+        } else {
+            position(area, wanted, (origin.x, origin.y), margin)
+        };
     }
     if (rect.left, rect.top) != at || size != wanted {
         let mut flags = SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS;
@@ -908,6 +919,35 @@ fn core_window_position(
     let max_y = screen.bottom.saturating_sub(size.1).max(screen.top);
     let ideal_y = area.bottom.saturating_sub(margin).saturating_sub(size.1);
     (normal.0, ideal_y.clamp(screen.top, max_y))
+}
+
+/// Places a panel opened from a bottom Dock so its visible bottom rests on
+/// `anchor.1` (clearing the Dock) instead of hanging down over the Dock.
+pub(super) fn place_above(
+    area: RECT,
+    size: (i32, i32),
+    empty: i32,
+    anchor: (i32, i32),
+    margin: i32,
+) -> (i32, i32) {
+    let visible_h = (size.1 - empty).max(1);
+    let left = area.left.saturating_add(margin);
+    let top = area.top.saturating_add(margin);
+    let right = area
+        .right
+        .saturating_sub(margin)
+        .saturating_sub(size.0)
+        .max(left);
+    let bottom = area
+        .bottom
+        .saturating_sub(margin)
+        .saturating_sub(visible_h)
+        .max(top);
+    let visible_top = anchor.1.saturating_sub(visible_h).clamp(top, bottom);
+    (
+        anchor.0.saturating_sub(size.0 / 2).clamp(left, right),
+        visible_top - empty,
+    )
 }
 
 /// Where a panel goes for its content to hang from the anchor, below the
@@ -1550,5 +1590,24 @@ mod tests {
             position(portrait, (2000, 2000), (-900, -165), 6),
             (-1074, -194)
         );
+    }
+
+    #[test]
+    fn quick_settings_opened_from_bottom_dock_clears_the_dock() {
+        // 2560x1440 at 125%: Quick Settings host 1380 px tall, visible bottom 620 px.
+        let area = RECT {
+            left: 0,
+            top: 0,
+            right: 2560,
+            bottom: 1440,
+        };
+        let empty = 760;
+        let anchor_y = 1326;
+        let at = place_above(area, (480, 1380), empty, (2100, anchor_y), 8);
+        let visible_top = at.1 + empty;
+        let visible_bottom = at.1 + 1380;
+        assert_eq!(visible_bottom, anchor_y);
+        assert_eq!(visible_top, anchor_y - (1380 - empty));
+        assert_eq!(at.0, 1860);
     }
 }

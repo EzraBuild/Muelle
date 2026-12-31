@@ -542,9 +542,7 @@ impl MenuBar {
             Some(Action::Search) => crate::search_worker::open(),
             Some(Action::TaskView) => launcher::open_task_view(),
             Some(Action::Widgets) => launcher::open_widgets(),
-            Some(Action::Bluetooth) => {
-                let _ = launcher::open_from("ms-settings:bluetooth", origin);
-            }
+            Some(Action::Bluetooth) => launcher::open_bluetooth_from(origin),
             Some(Action::SystemMonitor) => {
                 let _ = launcher::open_from("taskmgr.exe", origin);
             }
