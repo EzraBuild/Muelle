@@ -8,13 +8,31 @@ use windows::Win32::UI::WindowsAndMessaging::{KillTimer, SetTimer};
 use super::{App, COMPANION_TIMER, Outside};
 use crate::mascot::{
     Place,
-    companion::{Companion, Entrance, Next, Poke},
+    companion::{Companion, Entrance, Next, Poke, Spot},
 };
 
 /// The pointer came over the companion or clicked it (see
 /// `mascot::companion::create_hit_window`).
 pub(crate) fn companion_poke(poke: Poke) {
     super::with_app_then("mascota", |app| Ok(app.poke_companion(poke)));
+}
+
+/// A right click on the mascot loose on the desktop.
+pub(crate) fn roamer_menu(spot: Spot, scale: f32) {
+    super::with_app_then("mascota suelta", |app| {
+        Ok(Some(app.mascot_menu(spot, scale)))
+    });
+}
+
+/// A click on it while it carries its postcard.
+pub(crate) fn roamer_mail(spot: Spot, scale: f32) {
+    super::with_app_then("postal de la mascota suelta", |app| {
+        if app.postcard_waiting() {
+            app.open_postcard(spot, scale)?;
+        }
+        app.sync_companion();
+        Ok(None)
+    });
 }
 
 #[derive(Default)]
