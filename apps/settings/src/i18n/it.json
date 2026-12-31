@@ -280,6 +280,8 @@
   "mascotHint": "Reagisce agli eventi del sistema e al tuo utilizzo dell'IA.",
   "mascotAlwaysVisible": "Mascotte sempre visibile",
   "mascotAlwaysVisibleHint": "Resta nel Dock e ogni tanto passeggia sulla barra superiore.",
+  "mascotRoams": "Gira per il desktop",
+  "mascotRoamsHint": "Cammina sopra le finestre e si appende alla barra superiore. Puoi prenderla, lanciarla o tirarla.",
   "mascotCharacter": "Personaggio",
   "mascotCrab": "Il granchio di Claude",
   "mascotCat": "Gatto",

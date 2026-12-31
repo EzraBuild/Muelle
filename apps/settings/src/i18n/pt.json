@@ -280,6 +280,8 @@
   "mascotHint": "Reage a eventos do sistema e ao seu uso de IA.",
   "mascotAlwaysVisible": "Mascote sempre visível",
   "mascotAlwaysVisibleHint": "Fica no Dock e às vezes passeia pela barra superior.",
+  "mascotRoams": "Passeia pela área de trabalho",
+  "mascotRoamsHint": "Anda sobre as suas janelas e se pendura na barra superior. Você pode pegá-la, lançá-la ou esticá-la.",
   "mascotCharacter": "Personagem",
   "mascotCrab": "Caranguejo do Claude",
   "mascotCat": "Gato",

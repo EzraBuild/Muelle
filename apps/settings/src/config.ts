@@ -457,6 +457,7 @@ export interface Config {
   mascotDesign?: MascotDesign | null;
   mascotDesigns?: MascotDesign[];
   mascotAlwaysVisible?: boolean;
+  mascotRoams?: boolean;
   mascotBreakReminder?: boolean;
   checkUpdates: boolean;
   autoUpdate: boolean;
