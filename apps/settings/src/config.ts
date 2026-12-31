@@ -201,6 +201,8 @@ export interface SearchConfig {
   style: SearchStyle;
   launchBlur: boolean;
   launchDim: number;
+  launchShowPinned: boolean;
+  launchShowRecommended: boolean;
   theme: SearchTheme;
   glass: boolean;
   opacity: number;

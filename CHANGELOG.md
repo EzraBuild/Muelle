@@ -25,6 +25,10 @@ copia la sección de la versión que se publica a la release de GitHub.
   shelf, and the shelf's capsule pulses. On a full shelf the oldest image added this way
   makes room, never a file you dropped (#483).
 - The shelf now shows the newest file first.
+- **Launchpad sections**: two new switches under *Search and Launchpad* in Settings hide
+  the *Pinned* and *Recommended* sections at the top of Launchpad, so it opens straight on
+  *All apps*. Both stay on by default, and a hidden section keeps its pins and recent
+  files for when it is turned back on.
 
 ### Español
 
@@ -44,6 +48,10 @@ copia la sección de la versión que se publica a la release de GitHub.
   estantería, y la cápsula de la estantería late. Con la estantería llena, deja sitio la
   imagen más antigua añadida así, nunca un archivo que hayas soltado tú (#483).
 - La estantería muestra ahora primero el archivo más nuevo.
+- **Secciones de Launchpad**: dos opciones nuevas en *Búsqueda y Launchpad* de Ajustes
+  ocultan las secciones *Anclado* y *Recomendaciones* de la parte superior de Launchpad,
+  que se abre directamente en *Todo*. Las dos siguen activadas por defecto, y una sección
+  oculta conserva sus anclajes y archivos recientes para cuando se vuelva a activar.
 
 ## [0.1.60]
 

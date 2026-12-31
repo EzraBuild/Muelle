@@ -76,6 +76,8 @@ const base = {
     style: "spotlight",
     launchBlur: true,
     launchDim: 30,
+    launchShowPinned: true,
+    launchShowRecommended: true,
     theme: "dock",
     glass: true,
     opacity: 80,
