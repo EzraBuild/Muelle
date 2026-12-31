@@ -428,12 +428,14 @@ impl App {
 
     fn cell_anchor(&self, cell: Cell) -> Option<(POINT, menu::Placement)> {
         let stage = self.site_stage()?;
+        let card_bounds = self.site_card(DockWidget::Status)?.key.placement.bounds;
         let r = self.cell_screen_rect(cell)?;
         let gap = (6.0 * stage.scale).round() as i32;
+        let bottom_gap = (14.0 * stage.scale).round() as i32;
         let anchor = match stage.frame.edge {
             DockEdge::Bottom => POINT {
                 x: (r.left + r.right) / 2,
-                y: r.top - gap,
+                y: card_bounds.top - bottom_gap,
             },
             DockEdge::Left => POINT {
                 x: r.right + gap,
