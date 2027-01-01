@@ -280,6 +280,8 @@
   "mascotHint": "সিস্টেমের ঘটনা ও আপনার AI ব্যবহারে সাড়া দেয়।",
   "mascotAlwaysVisible": "মাসকট সবসময় দৃশ্যমান",
   "mascotAlwaysVisibleHint": "Dock-এ থাকে এবং মাঝেমধ্যে উপরের বারেও হাঁটে।",
+  "mascotRoams": "ডেস্কটপে ঘুরে বেড়ায়",
+  "mascotRoamsHint": "আপনার উইন্ডোর উপর হাঁটে এবং উপরের বার থেকে ঝোলে। আপনি এটিকে তুলতে, ছুঁড়তে বা টানতে পারেন।",
   "mascotCharacter": "চরিত্র",
   "mascotCrab": "Claude-এর কাঁকড়া",
   "mascotCat": "বিড়াল",

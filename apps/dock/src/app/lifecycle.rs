@@ -601,6 +601,9 @@ pub fn run() -> Result<()> {
             app.taskbar_worker.take()
         })
     });
+    // With its own window and visuals: left to the end of the thread, it would
+    // outlive the compositor and hang the exit.
+    crate::mascot::roamer::stop();
     APP.set(None);
     // The shelf empties when the dock quits.
     crate::shelf::clear();

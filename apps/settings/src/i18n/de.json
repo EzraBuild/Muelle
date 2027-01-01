@@ -280,6 +280,8 @@
   "mascotHint": "Reagiert auf Systemereignisse und deine KI-Nutzung.",
   "mascotAlwaysVisible": "Maskottchen immer anzeigen",
   "mascotAlwaysVisibleHint": "Bleibt im Dock und spaziert gelegentlich über die Menüleiste.",
+  "mascotRoams": "Läuft über den Desktop",
+  "mascotRoamsHint": "Spaziert auf deinen Fenstern und hängt sich an die Menüleiste. Du kannst es hochheben, werfen oder langziehen.",
   "mascotCharacter": "Figur",
   "mascotCrab": "Claudes Krabbe",
   "mascotCat": "Katze",

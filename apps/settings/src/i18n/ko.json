@@ -280,6 +280,8 @@
   "mascotHint": "시스템 이벤트와 AI 사용량에 반응합니다.",
   "mascotAlwaysVisible": "마스코트 항상 표시",
   "mascotAlwaysVisibleHint": "Dock에 머물며 가끔 상단 메뉴 막대도 산책합니다.",
+  "mascotRoams": "바탕 화면 돌아다니기",
+  "mascotRoamsHint": "창 위를 걸어 다니고 상단 메뉴 막대에 매달립니다. 집어 들거나 던지거나 당길 수 있습니다.",
   "mascotCharacter": "캐릭터",
   "mascotCrab": "클로드 게",
   "mascotCat": "고양이",

@@ -13,12 +13,20 @@ copia la sección de la versión que se publica a la release de GitHub.
 - Spotlight finds apps by the name of their program too, so `cmd`, `regedit` or `notepad`
   find Command Prompt, Registry Editor and Notepad when Windows shows their names in
   another language (#505).
+- **The mascot can leave the Dock**: turned on in Settings → Dock → *Roams the desktop*,
+  it walks on top of your windows, leaps and floats between them, and falls when one
+  moves or closes. Pick it up, throw it, or hang it from the menu bar and pull: its
+  arms stretch until it gets tired. Off by default (#492).
 
 ### Español
 
 - Spotlight también encuentra las apps por el nombre de su programa: `cmd`, `regedit` o
   `notepad` encuentran el Símbolo del sistema, el Editor del Registro y el Bloc de notas
   aunque Windows muestre sus nombres en otro idioma (#505).
+- **La mascota puede salir del Dock**: si activas Ajustes → Dock → *Pasea por el
+  escritorio*, camina sobre tus ventanas, salta y flota entre ellas, y se cae cuando una
+  se mueve o se cierra. Levántala, lánzala, o cuélgala de la barra superior y tira de
+  ella: sus brazos se estiran hasta que se cansa. Desactivado por defecto (#492).
 
 ## [0.1.62]
 

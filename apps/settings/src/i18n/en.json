@@ -280,6 +280,8 @@
   "mascotHint": "Reacts to system events and your AI usage.",
   "mascotAlwaysVisible": "Mascot always visible",
   "mascotAlwaysVisibleHint": "Stays on the Dock and occasionally strolls along the menu bar.",
+  "mascotRoams": "Roams the desktop",
+  "mascotRoamsHint": "Walks on top of your windows and hangs from the menu bar. Pick it up, throw it or pull it.",
   "mascotCharacter": "Character",
   "mascotCrab": "Claude's crab",
   "mascotCat": "Cat",

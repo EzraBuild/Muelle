@@ -280,6 +280,8 @@
   "mascotHint": "تتفاعل مع أحداث النظام واستخدامك للذكاء الاصطناعي.",
   "mascotAlwaysVisible": "التميمة ظاهرة دائمًا",
   "mascotAlwaysVisibleHint": "يبقى على الـ Dock ويتجول أحياناً في الشريط العلوي.",
+  "mascotRoams": "تتجول على سطح المكتب",
+  "mascotRoamsHint": "تمشي فوق نوافذك وتتعلق بالشريط العلوي. يمكنك حملها أو رميها أو شدّها.",
   "mascotCharacter": "الشخصية",
   "mascotCrab": "سلطعون Claude",
   "mascotCat": "قطة",

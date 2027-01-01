@@ -280,6 +280,8 @@
   "mascotHint": "Sistem olaylarına ve yapay zekâ kullanımınıza tepki verir.",
   "mascotAlwaysVisible": "Maskot her zaman görünsün",
   "mascotAlwaysVisibleHint": "Dock'ta kalır ve ara sıra üst çubukta dolaşır.",
+  "mascotRoams": "Masaüstünde dolaşsın",
+  "mascotRoamsHint": "Pencerelerinizin üstünde yürür ve üst çubuğa asılır. Onu tutup kaldırabilir, fırlatabilir veya çekebilirsiniz.",
   "mascotCharacter": "Karakter",
   "mascotCrab": "Claude’un yengeci",
   "mascotCat": "Kedi",
