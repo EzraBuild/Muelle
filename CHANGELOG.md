@@ -14,6 +14,9 @@ copia la sección de la versión que se publica a la release de GitHub.
   previews load only when the pointer rests on a video.
 - Going back to a video wallpaper you already used no longer downloads it again: Muelle
   keeps the last ones, up to 500 MB, and removes the oldest by itself.
+- Settings is tidier: every row starts and ends at the same place, an option that depends on
+  another sits under it, explanations that only repeated their title are gone, and the
+  scroll bar is thin.
 
 ### Español
 
@@ -21,6 +24,9 @@ copia la sección de la versión que se publica a la release de GitHub.
   muestras solo se cargan al detener el puntero sobre un video.
 - Volver a un fondo en video que ya usaste no lo descarga otra vez: Muelle conserva los
   últimos, hasta 500 MB, y borra los más antiguos por su cuenta.
+- Ajustes queda más ordenado: todas las filas empiezan y terminan en el mismo sitio, las
+  opciones que dependen de otra van debajo de ella, desaparecen las explicaciones que solo
+  repetían el título y la barra de desplazamiento es fina.
 
 ## [0.1.61]
 
