@@ -99,6 +99,51 @@ fn native_it_gets_on_the_dock_and_off_it() -> Result<()> {
     Ok(())
 }
 
+/// What opens over it, such as a menu, keeps its own clicks.
+#[test]
+#[ignore = "shows the mascot on the real desktop for a moment"]
+fn native_it_stays_under_what_opens_over_it() -> Result<()> {
+    use windows::Win32::UI::WindowsAndMessaging::WindowFromPoint;
+    let _queue = queue()?;
+    let gfx = Gfx::new()?;
+    let monitor = muelle_shell::system::primary_monitor().context("no display")?;
+    let mut roamer = Roamer::new(&gfx, Character::Cat, &monitor, None)?;
+    roamer.at = (400.0, 500.0);
+    roamer.place_hit(roamer.at);
+    let center = POINT {
+        x: (roamer.at.0 + roamer.size.0 / 2.0) as i32,
+        y: (roamer.at.1 - roamer.size.1 / 2.0) as i32,
+    };
+    // SAFETY: A read-only query.
+    let under = || unsafe { WindowFromPoint(center) };
+    assert_eq!(under(), roamer.hit);
+    let over = Roamer::new(&gfx, Character::Fox, &monitor, None)?;
+    over.place_hit(roamer.at);
+    assert_eq!(under(), over.hit);
+    roamer.place_hit(roamer.at);
+    assert_eq!(under(), over.hit);
+    Ok(())
+}
+
+/// Hidden while it is held, say by Alt+Tab, it lets go of the mouse.
+#[test]
+#[ignore = "shows the mascot on the real desktop for a moment"]
+fn native_hidden_while_held_it_lets_go_of_the_mouse() -> Result<()> {
+    use windows::Win32::UI::Input::KeyboardAndMouse::GetCapture;
+    let _queue = queue()?;
+    let gfx = Gfx::new()?;
+    let monitor = muelle_shell::system::primary_monitor().context("no display")?;
+    let mut roamer = Roamer::new(&gfx, Character::Cat, &monitor, None)?;
+    roamer.wake()?;
+    roamer.press(POINT { x: 400, y: 400 })?;
+    // SAFETY: A read-only query of this thread.
+    assert_eq!(unsafe { GetCapture() }, roamer.hit);
+    roamer.sleep();
+    // SAFETY: As above.
+    assert!(unsafe { GetCapture() }.is_invalid());
+    Ok(())
+}
+
 /// Let go of near the top or a side it holds on, then slips; and the pointer
 /// reaches it wherever it is.
 #[test]

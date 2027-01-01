@@ -516,6 +516,10 @@ impl App {
     /// Called by the existing power/settings notification path, never per
     /// animation frame. Saver and reduced-motion changes cancel the patrol.
     pub(super) fn refresh_companion_motion(&mut self) {
+        if self.config.mascot && self.config.mascot_roams {
+            // In or out of the dock with them.
+            self.sync_companion();
+        }
         if self.companion.paused_at.is_some()
             && self
                 .companion

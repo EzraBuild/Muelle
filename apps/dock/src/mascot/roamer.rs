@@ -34,12 +34,12 @@ use windows::{
             Input::KeyboardAndMouse::{ReleaseCapture, SetCapture},
             WindowsAndMessaging::{
                 CreateWindowExW, DefWindowProcW, DestroyWindow, GetCursorPos, HWND_TOPMOST,
-                IDC_HAND, KillTimer, LoadCursorW, MA_NOACTIVATE, RegisterClassW, SW_HIDE,
-                SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_SHOWWINDOW, SetCursor, SetTimer,
-                SetWindowPos, ShowWindow, WM_CAPTURECHANGED, WM_LBUTTONDOWN, WM_LBUTTONUP,
-                WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_RBUTTONUP, WM_SETCURSOR, WM_TIMER, WNDCLASSW,
-                WS_EX_NOACTIVATE, WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
-                WS_POPUP,
+                IDC_HAND, IsWindowVisible, KillTimer, LoadCursorW, MA_NOACTIVATE, RegisterClassW,
+                SW_HIDE, SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_NOZORDER, SWP_SHOWWINDOW,
+                SetCursor, SetTimer, SetWindowPos, ShowWindow, WM_CAPTURECHANGED, WM_LBUTTONDOWN,
+                WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_RBUTTONUP, WM_SETCURSOR, WM_TIMER,
+                WNDCLASSW, WS_EX_NOACTIVATE, WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW,
+                WS_EX_TOPMOST, WS_POPUP,
             },
         },
     },
@@ -54,7 +54,7 @@ use super::{
     create_window, emote_image, pose_image, react, sprite,
 };
 use rubber::Rubber;
-use world::{Point, Surface, World, along};
+use world::{DOCK, Point, Surface, World, along};
 
 const TIMER: usize = 1;
 /// Keeps its pointer window over it on its way: it can be caught.
@@ -84,9 +84,6 @@ const REACH: (f32, f32) = (320.0, 130.0);
 thread_local! {
     static LIVE: RefCell<Option<Roamer>> = const { RefCell::new(None) };
 }
-
-/// The dock among the windows it stands on.
-const DOCK: isize = -1;
 
 /// Lets `character` out on `monitor`, or leaves it be if it is already
 /// there. `dock` is where the dock shows, if it does at the bottom.
@@ -417,9 +414,13 @@ impl Roamer {
         self.on = 0;
         self.pull = None;
         self.grab = None;
+        let held = matches!(self.doing, Doing::Held { .. });
         self.doing = Doing::Still;
-        // SAFETY: Our own windows and timer.
+        // SAFETY: Our own windows and timer, and the capture taken in `press`.
         unsafe {
+            if held {
+                let _ = ReleaseCapture();
+            }
             let _ = KillTimer(Some(self.hit), TIMER);
             let _ = KillTimer(Some(self.hit), FOLLOW);
             let _ = ShowWindow(self.hit, SW_HIDE);
@@ -477,7 +478,7 @@ impl Roamer {
             return self.dangle(hold, Face::Happy, Duration::from_millis(1600));
         }
         let Some(ground) = self.world().under(self.at.0, self.at.1) else {
-            return self.drop_from(self.at, (0.0, 0.0), None);
+            return self.lose_ground(self.at);
         };
         self.on = ground.owner;
         self.squash()?;
@@ -487,7 +488,7 @@ impl Roamer {
     fn next(&mut self) -> Result<()> {
         let world = self.world();
         let Some(ground) = world.under(self.at.0, self.at.1) else {
-            return self.drop_from(self.at, (0.0, 0.0), None);
+            return self.lose_ground(self.at);
         };
         self.on = ground.owner;
         let seconds = Duration::from_secs_f32(1.5 + self.roll() * 3.0);
@@ -504,7 +505,7 @@ impl Roamer {
         match (self.roll() * 100.0) as u32 {
             0..30 => self.walk(&ground),
             30..60 => match self.elsewhere(&world, &ground) {
-                Some(to) => self.travel(&world, ground.owner, to),
+                Some(to) => self.travel(&world, ground, to),
                 None => self.stand(Face::Neutral, seconds * 2),
             },
             60..70 => {
@@ -543,7 +544,7 @@ impl Roamer {
         Some(((self.at.0 + stray).clamp(left, right), to.y))
     }
 
-    fn travel(&mut self, world: &World, from: isize, to: (f32, f32)) -> Result<()> {
+    fn travel(&mut self, world: &World, from: Surface, to: (f32, f32)) -> Result<()> {
         let (across, up) = ((to.0 - self.at.0).abs(), self.at.1 - to.1);
         if across <= REACH.0 * self.scale && up <= REACH.1 * self.scale {
             return self.drop_from(self.at, world.leap(self.at, to), Some(from));
@@ -733,7 +734,12 @@ impl Roamer {
     }
 
     /// Into the air from `at`, with `speed`.
-    fn drop_from(&mut self, at: (f32, f32), speed: (f32, f32), skip: Option<isize>) -> Result<()> {
+    fn drop_from(
+        &mut self,
+        at: (f32, f32),
+        speed: (f32, f32),
+        skip: Option<Surface>,
+    ) -> Result<()> {
         let way = self.world().fall(at, speed, skip, self.arms());
         self.on = 0;
         // Thrown as high as the menu bar, it catches it.
@@ -760,7 +766,7 @@ impl Roamer {
         if (self.world().under(at.0, at.1)).is_some_and(|ground| ground.owner == self.on) {
             return Ok(());
         }
-        self.drop_from(at, (0.0, 0.0), None)
+        self.lose_ground(at)
     }
 
     /// The dock hid, showed or changed its size: off it, or up onto it.
@@ -769,18 +775,19 @@ impl Roamer {
             return Ok(());
         }
         self.dock = dock;
-        let at = self.now();
+        self.check()
+    }
+
+    /// Nothing holds it at `at`: up onto the dock if it is behind it, or down.
+    fn lose_ground(&mut self, at: (f32, f32)) -> Result<()> {
         let center = at.0 + self.size.0 / 2.0;
-        let covering = dock.filter(|dock| {
+        let behind = self.dock.filter(|dock| {
             (dock.left as f32..=dock.right as f32).contains(&center) && at.1 > dock.top as f32
         });
-        match covering {
-            Some(dock) if matches!(self.doing, Doing::Still | Doing::Walk) => {
-                let speed = self.world().leap(at, (at.0, dock.top as f32));
-                self.drop_from(at, speed, None)
-            }
-            _ => self.check(),
-        }
+        let speed = behind.map_or((0.0, 0.0), |dock| {
+            self.world().leap(at, (at.0, dock.top as f32))
+        });
+        self.drop_from(at, speed, None)
     }
 
     /* ------------------------------------------------------ The pointer */
@@ -1006,9 +1013,15 @@ impl Roamer {
     }
 
     /// Over it, and only it: what is beside it still takes its own clicks.
+    /// On top only when it comes out: a menu opened since stays over it.
     fn place_hit(&self, at: (f32, f32)) {
         // SAFETY: Our own window, never activated.
         unsafe {
+            let order = if IsWindowVisible(self.hit).as_bool() {
+                SWP_NOZORDER
+            } else {
+                Default::default()
+            };
             let _ = SetWindowPos(
                 self.hit,
                 Some(HWND_TOPMOST),
@@ -1016,7 +1029,7 @@ impl Roamer {
                 (at.1 - self.size.1) as i32,
                 self.size.0 as i32,
                 self.size.1 as i32,
-                SWP_NOACTIVATE | SWP_SHOWWINDOW,
+                SWP_NOACTIVATE | SWP_SHOWWINDOW | order,
             );
         }
     }

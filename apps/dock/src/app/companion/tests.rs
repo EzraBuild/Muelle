@@ -214,8 +214,16 @@ fn native_the_roaming_mascot_replaces_the_one_on_the_dock_and_hides_when_locked(
         return Ok(());
     }
     app.config.mascot_roams = true;
-    app.sync_companion();
+    // As when energy saver ends.
+    app.refresh_companion_motion();
     assert!(roamer::is_out() && app.companion.view.is_none());
+    // Never two of them, while it plays a moment elsewhere.
+    let place = crate::mascot::Place::Under { x: 400, top: 40 };
+    app.perform(crate::mascot::Act::Charging, place);
+    assert!(app.mascot.is_some() && !roamer::is_out());
+    app.stop_mascot();
+    app.sync_companion();
+    assert!(roamer::is_out());
     app.companion_locked(true);
     assert!(!roamer::is_out());
     app.companion_locked(false);

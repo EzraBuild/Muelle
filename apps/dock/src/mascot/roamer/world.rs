@@ -12,6 +12,9 @@ const STEP: f32 = 1.0 / 60.0;
 /// A balloon's speed, in logical pixels a second.
 const FLOAT: f32 = 170.0;
 
+/// The dock among the windows it stands on.
+pub const DOCK: isize = -1;
+
 /// The top of a window, or the bottom of the screen (`owner` 0).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Surface {
@@ -40,14 +43,22 @@ pub struct World {
 }
 
 impl World {
-    /// `windows` topmost first. The floor is always the first surface.
+    /// `windows` topmost first. The floor is what the dock leaves of it.
     pub fn new(windows: &[(isize, RECT)], area: RECT, body: (f32, f32), scale: f32) -> Self {
-        let mut surfaces = vec![Surface {
-            owner: 0,
-            left: area.left as f32,
-            right: area.right as f32,
-            y: area.bottom as f32,
-        }];
+        let dock = windows.iter().find(|(owner, _)| *owner == DOCK);
+        let floor = match dock {
+            Some((_, dock)) => vec![(area.left, dock.left), (dock.right, area.right)],
+            None => vec![(area.left, area.right)],
+        };
+        let mut surfaces: Vec<_> = (floor.into_iter())
+            .filter(|(left, right)| left < right)
+            .map(|(left, right)| Surface {
+                owner: 0,
+                left: left as f32,
+                right: right as f32,
+                y: area.bottom as f32,
+            })
+            .collect();
         for (index, &(owner, rect)) in windows.iter().enumerate() {
             // Room for the whole body above it, and over the floor.
             if (rect.top - area.top) as f32 <= body.1 || rect.top >= area.bottom {
@@ -119,13 +130,13 @@ impl World {
     }
 
     /// Thrown or dropped from (`x`, `y`) at `speed`, until something stops
-    /// it. `skip` is the window it leaves, which does not catch it again.
+    /// it. `skip` is what it leaves, which does not catch it again.
     /// Thrown up to the top, it stops there, hanging by its `arms`.
     pub fn fall(
         &self,
         (x, y): (f32, f32),
         speed: (f32, f32),
-        skip: Option<isize>,
+        skip: Option<Surface>,
         arms: f32,
     ) -> Vec<Point> {
         let floor = self.area.bottom as f32;
@@ -158,11 +169,13 @@ impl World {
                 .then(|| {
                     self.surfaces
                         .iter()
-                        .filter(|s| skip != Some(s.owner) || s.owner == 0)
+                        .filter(|s| skip != Some(**s) || s.owner == 0)
                         .filter(|s| s.y >= from - 0.5 && s.y <= y)
                         .filter(|s| s.left <= center && center <= s.right)
                         .map(|s| s.y)
                         .min_by(f32::total_cmp)
+                        // Nothing is under the floor, not even behind the dock.
+                        .or((y >= floor).then_some(floor))
                 })
                 .flatten();
             let t = step as f32 * STEP;
@@ -287,7 +300,7 @@ mod tests {
             400.0
         );
         assert_eq!(
-            end(&world.fall((200.0, 400.0), (0.0, 0.0), Some(2), ARMS)).1,
+            end(&world.fall((200.0, 400.0), (0.0, 0.0), world.under(200.0, 400.0), ARMS)).1,
             600.0
         );
         assert_eq!(
@@ -319,7 +332,7 @@ mod tests {
         ]);
         let from = (500.0, 1000.0);
         let speed = world.leap(from, (700.0, 860.0));
-        let (x, y) = end(&world.fall((from.0, from.1), speed, Some(0), ARMS));
+        let (x, y) = end(&world.fall((from.0, from.1), speed, world.under(from.0, from.1), ARMS));
         assert!((x - 700.0).abs() < 20.0, "{x}");
         assert_eq!(y, 860.0);
 
@@ -328,6 +341,31 @@ mod tests {
             end(&world.fall((x, y), (0.0, 0.0), None, ARMS)),
             (700.0, 200.0)
         );
+    }
+
+    #[test]
+    fn a_leap_reaches_the_other_half_of_its_own_window() {
+        let world = world(&[(1, rect(400, 280, 500, 700)), (2, rect(100, 300, 900, 800))]);
+        let from = (340.0, 300.0);
+        let ground = world.under(from.0, from.1);
+        let speed = world.leap(from, (560.0, 300.0));
+        let (x, y) = end(&world.fall(from, speed, ground, ARMS));
+        assert!((x - 560.0).abs() < 20.0, "{x}");
+        assert_eq!(y, 300.0);
+    }
+
+    #[test]
+    fn the_floor_stops_at_the_dock() {
+        let world = world(&[(DOCK, rect(600, 920, 1300, 1000))]);
+        let floor: Vec<_> = (world.surfaces.iter().filter(|s| s.owner == 0))
+            .map(|s| (s.left, s.right))
+            .collect();
+        assert_eq!(floor, [(0.0, 600.0), (1300.0, 1920.0)]);
+        assert!(world.under(900.0, 1000.0).is_none());
+        // Thrown at its side from below its top, it still ends somewhere.
+        let way = world.fall((500.0, 990.0), (3000.0, 0.0), None, ARMS);
+        assert_eq!(end(&way).1, 1000.0);
+        assert!(way.last().is_some_and(|end| end.0 < 1.0));
     }
 
     #[test]

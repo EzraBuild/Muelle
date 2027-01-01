@@ -235,6 +235,8 @@ impl App {
                 return;
             }
         }
+        // Loose on the desktop or here, never both.
+        mascot::roamer::hide();
         if matches!(place, mascot::Place::Along { .. }) && self.config.hides_automatically() {
             // Reveal only after the mascot and its cleanup timer exist.
             unsafe {
