@@ -798,7 +798,6 @@ impl MenuBar {
         }
         let appearance = appearance::menu_bar();
         let input = system::input_language();
-        let tint = self.window_color.filter(|_| self.widgets.window_tint);
         let shown = self.visible && (!self.auto_hide || self.revealed);
         self.sync_input_timer(shown, input.is_some());
         let look = Look {
@@ -815,9 +814,8 @@ impl MenuBar {
             screen: monitor.screen,
             scale: monitor.scale,
             material: appearance.material,
-            light: tint.map_or(appearance.light, muelle_shell::sample::is_light),
+            light: appearance.light,
             glass: appearance.glass,
-            tint,
             app_name: self.app_name.clone(),
             dim_app: !self.mirrors.is_empty()
                 && self

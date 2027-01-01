@@ -10,6 +10,15 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- **Video wallpapers**: *Settings → Appearance* now has a searchable gallery of live
+  wallpapers from motionbgs.com, with categories, above the images. Pointing at one plays
+  a preview; only the one you choose is downloaded and set as the background. It plays
+  behind the desktop icons, without sound, and stops by itself while windows cover the
+  desktop, with the PC locked or the display off, and on energy saver. Choosing any other
+  background, in Muelle or in Windows, ends it.
+- The card of new features in Settings changes by itself when there are several, also with
+  Windows' animations off, and waits while the pointer is on it.
+- The option to tint the menu bar with the colour of the window under it is gone.
 - On Windows 10, the menu bar's arrow opens the hidden tray icons at once and under the
   arrow again. Since 0.1.56 they could take seconds, open in the top-left corner, or not
   open at all (#463).
@@ -51,6 +60,15 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### Español
 
+- **Fondos en video**: *Ajustes → Apariencia* tiene ahora una galería de fondos animados
+  de motionbgs.com con buscador y categorías, encima de las imágenes. Al apuntar a uno se
+  ve una muestra; solo se descarga el que eliges, y queda como fondo. Se reproduce detrás
+  de los iconos del escritorio, sin sonido, y se detiene solo cuando las ventanas tapan el
+  escritorio, con el PC bloqueado o la pantalla apagada, y con el ahorro de energía. Elegir
+  cualquier otro fondo, en Muelle o en Windows, lo termina.
+- La tarjeta de novedades de Ajustes cambia sola cuando hay varias, también con las
+  animaciones de Windows desactivadas, y espera mientras el puntero está encima.
+- Desaparece la opción de teñir la barra superior con el color de la ventana de debajo.
 - En Windows 10, la flecha de la barra superior vuelve a abrir los iconos ocultos de la
   bandeja al instante y debajo de ella. Desde la 0.1.56 podían tardar segundos, abrirse en
   la esquina superior izquierda o no abrirse (#463).

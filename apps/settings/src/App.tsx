@@ -109,6 +109,7 @@ import { FeatureSpotlight } from "./FeatureSpotlight";
 import { type SectionId, SectionIcon } from "./icons";
 import { SearchSection } from "./SearchSection";
 import { UpdateBanner } from "./UpdateBanner";
+import { LiveWallpapers } from "./LiveWallpapers";
 import { WallpaperGallery } from "./WallpaperGallery";
 import { MascotMaker } from "./MascotMaker";
 import { ShelfAutoRows } from "./ShelfAutoRows";
@@ -117,7 +118,6 @@ import { WeatherSettings } from "./WeatherSettings";
 import {
   type FeatureAnnouncement,
   type SpotlightTarget,
-  SPOTLIGHT_ROTATE_MS,
   loadDismissedAnnouncements,
   pendingAnnouncements,
   saveDismissedAnnouncements,
@@ -174,8 +174,6 @@ export function App() {
   const [dismissedAnnouncements, setDismissedAnnouncements] = useState<
     string[]
   >(() => loadDismissedAnnouncements());
-  const [announcementIndex, setAnnouncementIndex] = useState(0);
-  const [spotlightPaused, setSpotlightPaused] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const [version, setVersion] = useState("");
   const [updateState, setUpdateState] = useState<UpdateState>({
@@ -489,21 +487,6 @@ export function App() {
   const activeAnnouncements = config
     ? pendingAnnouncements(config, dismissedAnnouncements)
     : [];
-
-  useEffect(() => {
-    if (activeAnnouncements.length <= 1 || spotlightPaused || !animations) {
-      return;
-    }
-    const id = window.setTimeout(() => {
-      setAnnouncementIndex((current) => current + 1);
-    }, SPOTLIGHT_ROTATE_MS);
-    return () => window.clearTimeout(id);
-  }, [
-    activeAnnouncements.length,
-    announcementIndex,
-    spotlightPaused,
-    animations,
-  ]);
 
   const configLoaded = config !== null;
   useEffect(() => {
@@ -908,11 +891,8 @@ export function App() {
           <FeatureSpotlight
             t={t}
             items={activeAnnouncements}
-            index={announcementIndex}
             onSelect={openAnnouncement}
             onDismiss={dismissAnnouncement}
-            onJump={setAnnouncementIndex}
-            onPauseChange={setSpotlightPaused}
           />
           <button type="button" className="project-link" onClick={showProject}>
             <SettingIcon name="star" size={20} />
@@ -999,24 +979,18 @@ export function App() {
                     }
                   />
                 </SubRow>
-                {config.menuBar ? (
-                  <Row
-                    icon={<SettingIcon name="tint" />}
-                    label={t.menuBarWindowTint}
-                    hint={t.menuBarWindowTintHint}
-                  >
-                    <Toggle
-                      label={t.menuBarWindowTint}
-                      checked={config.menuBarWindowTint ?? false}
-                      onChange={(menuBarWindowTint) =>
-                        update({ menuBarWindowTint })
-                      }
-                    />
-                  </Row>
-                ) : null}
               </Card>
+              <LiveWallpapers
+                texts={t}
+                wallpaper={wallpaper}
+                onApplied={(image) => {
+                  wallpaperRevision.current += 1;
+                  setWallpaper(image);
+                }}
+              />
               <WallpaperGallery
                 texts={t}
+                wallpaper={wallpaper}
                 onApplied={(image) => {
                   wallpaperRevision.current += 1;
                   setWallpaper(image);
