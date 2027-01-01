@@ -339,6 +339,7 @@ fn santa_is_enabled_by_default_without_replacing_saved_mascot_choices()
     let older: Config = serde_json::from_str("{}")?;
     assert_eq!(older.mascot_character, MascotCharacter::Santa);
     assert!(older.mascot_always_visible);
+    assert!(!older.mascot_roams);
     let quiet: Config = serde_json::from_str(r#"{"mascotAlwaysVisible":false}"#)?;
     assert!(!quiet.mascot_always_visible);
     let cat: Config = serde_json::from_str(r#"{"mascotCharacter":"cat"}"#)?;

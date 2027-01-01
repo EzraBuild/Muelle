@@ -280,6 +280,8 @@
   "mascotHint": "सिस्टम घटनाओं और आपके AI उपयोग पर प्रतिक्रिया देता है।",
   "mascotAlwaysVisible": "मास्कॉट हमेशा दिखाएँ",
   "mascotAlwaysVisibleHint": "Dock पर रहता है और कभी-कभी ऊपरी बार पर भी टहलता है।",
+  "mascotRoams": "डेस्कटॉप पर घूमे",
+  "mascotRoamsHint": "आपकी विंडो के ऊपर चलता है और ऊपरी बार से लटकता है। आप उसे उठा, फेंक या खींच सकते हैं।",
   "mascotCharacter": "पात्र",
   "mascotCrab": "Claude का केकड़ा",
   "mascotCat": "बिल्ली",

@@ -280,6 +280,8 @@
   "mascotHint": "Phản hồi theo sự kiện hệ thống và mức dùng AI của bạn.",
   "mascotAlwaysVisible": "Luôn hiện linh vật",
   "mascotAlwaysVisibleHint": "Đồng hành cùng bạn trên Dock và thỉnh thoảng dạo chơi trên thanh menu khi hiển thị.",
+  "mascotRoams": "Dạo chơi trên màn hình nền",
+  "mascotRoamsHint": "Đi trên các cửa sổ và đu mình trên thanh menu. Bạn có thể nhấc lên, ném hoặc kéo giãn linh vật.",
   "mascotCharacter": "Nhân vật",
   "mascotCrab": "Cua Claude",
   "mascotCat": "Mèo",

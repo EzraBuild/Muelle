@@ -280,6 +280,8 @@
   "mascotHint": "响应系统事件和 AI 使用情况。",
   "mascotAlwaysVisible": "吉祥物始终可见",
   "mascotAlwaysVisibleHint": "常驻在 Dock 上，偶尔也会去顶部栏散步。",
+  "mascotRoams": "在桌面上漫步",
+  "mascotRoamsHint": "在窗口顶部行走，还会挂在顶部栏上。你可以把它拎起来、扔出去或拉长。",
   "mascotCharacter": "角色",
   "mascotCrab": "Claude 的螃蟹",
   "mascotCat": "猫",

@@ -1997,8 +1997,15 @@ test("Santa is the default mascot, all saved choices stay available, and the pic
     );
     // On by default, as in the dock.
     assert.equal(companion.props.checked, true);
+    const roams = [...elements(view.body())].find(
+      (node) =>
+        node.props.label === texts.en.mascotRoams && "checked" in node.props,
+    );
+    // It stays on the Dock unless let out.
+    assert.equal(roams.props.checked, false);
     view.change(texts.en.mascotCharacter, "cat");
     view.change(texts.en.mascotAlwaysVisible, false);
+    view.change(texts.en.mascotRoams, true);
     view.change(texts.en.mascotBreak, true);
     view.fire(32);
     await settle();
@@ -2006,6 +2013,7 @@ test("Santa is the default mascot, all saved choices stay available, and the pic
       {
         mascotCharacter: "cat",
         mascotAlwaysVisible: false,
+        mascotRoams: true,
         mascotBreakReminder: true,
       },
     ]);

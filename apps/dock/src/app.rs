@@ -20,7 +20,7 @@ mod backdrops;
 mod clock;
 mod companion;
 mod desktop_date;
-pub(crate) use companion::companion_poke;
+pub(crate) use companion::{companion_poke, roamer_mail, roamer_menu};
 mod display_apps;
 mod dock_accessories;
 mod dock_media;

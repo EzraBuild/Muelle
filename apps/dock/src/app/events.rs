@@ -94,6 +94,11 @@ pub(super) unsafe extern "system" fn on_win_event(
     if object != OBJID_WINDOW.0 {
         return;
     }
+    if event == EVENT_SYSTEM_FOREGROUND || event == EVENT_SYSTEM_MOVESIZEEND {
+        crate::mascot::roamer::windows_reordered();
+    } else if child == 0 && event != EVENT_OBJECT_NAMECHANGE {
+        crate::mascot::roamer::window_changed(hwnd);
+    }
     if event == EVENT_SYSTEM_MINIMIZESTART {
         with_app("minimizar", |app| app.on_minimize_start(hwnd.0 as isize));
     } else if event == EVENT_SYSTEM_MINIMIZEEND {

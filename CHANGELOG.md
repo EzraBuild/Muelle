@@ -6,6 +6,22 @@ copies the section of the version being published into the GitHub release.
 Cada versión lista sus cambios en inglés y en español. El flujo de publicación
 copia la sección de la versión que se publica a la release de GitHub.
 
+## [Unreleased]
+
+### English
+
+- **The mascot can leave the Dock**: turned on in Settings → Dock → *Roams the desktop*,
+  it walks on top of your windows, leaps and floats between them, and falls when one
+  moves or closes. Pick it up, throw it, or hang it from the menu bar and pull: its
+  arms stretch until it gets tired. Off by default (#492).
+
+### Español
+
+- **La mascota puede salir del Dock**: si activas Ajustes → Dock → *Pasea por el
+  escritorio*, camina sobre tus ventanas, salta y flota entre ellas, y se cae cuando una
+  se mueve o se cierra. Levántala, lánzala, o cuélgala de la barra superior y tira de
+  ella: sus brazos se estiran hasta que se cansa. Desactivado por defecto (#492).
+
 ## [0.1.62]
 
 ### English

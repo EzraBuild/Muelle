@@ -1637,6 +1637,17 @@ export function App() {
                   />
                 </SubRow>
                 <SubRow
+                  label={t.mascotRoams}
+                  hint={t.mascotRoamsHint}
+                  open={config.mascot}
+                >
+                  <Toggle
+                    label={t.mascotRoams}
+                    checked={config.mascotRoams ?? false}
+                    onChange={(mascotRoams) => update({ mascotRoams })}
+                  />
+                </SubRow>
+                <SubRow
                   label={t.mascotBreak}
                   hint={t.mascotBreakHint}
                   open={config.mascot}

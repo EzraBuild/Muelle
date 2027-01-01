@@ -349,6 +349,9 @@ pub struct Config {
     /// the menu bar now and then. On by default; does not prevent automatic
     /// hiding or animate in energy saver.
     pub mascot_always_visible: bool,
+    /// The mascot leaves the Dock and wanders over the desktop, on top of the
+    /// windows. Off by default.
+    pub mascot_roams: bool,
     /// The mascot also suggests a break after 90 minutes of work without a
     /// pause. Off by default: a reminder is only welcome when asked for.
     pub mascot_break_reminder: bool,
@@ -829,6 +832,7 @@ impl Default for Config {
             mascot_design: None,
             mascot_designs: Vec::new(),
             mascot_always_visible: true,
+            mascot_roams: false,
             mascot_break_reminder: false,
             check_updates: true,
             auto_update: true,

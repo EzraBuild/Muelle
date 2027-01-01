@@ -316,6 +316,27 @@ pub fn visible_rect(hwnd: isize) -> Option<RECT> {
     Some(if framed.is_ok() { rect } else { whole })
 }
 
+/// The app windows on screen, topmost first, and the part of each that shows
+/// (see [`visible_rect`]). Without the minimized ones and those of other
+/// virtual desktops.
+#[must_use]
+pub fn windows_on_screen() -> Vec<(isize, RECT)> {
+    unsafe extern "system" fn collect(hwnd: HWND, list: LPARAM) -> BOOL {
+        // SAFETY: `list` points to the Vec below for the whole enumeration.
+        unsafe { (*(list.0 as *mut Vec<HWND>)).push(hwnd) };
+        true.into()
+    }
+    let mut all: Vec<HWND> = Vec::new();
+    // SAFETY: The Vec outlives this synchronous enumeration.
+    unsafe {
+        let _ = EnumWindows(Some(collect), LPARAM(&raw mut all as isize));
+    }
+    all.into_iter()
+        .filter(|&hwnd| is_app_window(hwnd, false))
+        .filter_map(|hwnd| Some((hwnd.0 as isize, visible_rect(hwnd.0 as isize)?)))
+        .collect()
+}
+
 /// Whether the program `app_id` (an executable path, as `normalize_id`
 /// writes it) has a process running, windows or not: an app that lives in
 /// the notification area, such as Rainmeter. Packaged apps are not looked
