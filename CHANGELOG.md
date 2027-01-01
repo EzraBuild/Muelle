@@ -6,6 +6,20 @@ copies the section of the version being published into the GitHub release.
 Cada versión lista sus cambios en inglés y en español. El flujo de publicación
 copia la sección de la versión que se publica a la release de GitHub.
 
+## [Unreleased]
+
+### English
+
+- With tens of thousands of files in the Recycle Bin, the Dock no longer spends seconds of
+  processor time at startup and after each change to the bin: it stops at the first item
+  instead of having Windows add them all up.
+
+### Español
+
+- Con decenas de miles de archivos en la Papelera, el Dock ya no gasta segundos de
+  procesador al iniciarse ni tras cada cambio en ella: se detiene en el primer elemento en
+  vez de pedir a Windows que los sume todos.
+
 ## [0.1.61]
 
 ### English
