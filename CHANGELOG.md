@@ -6,6 +6,22 @@ copies the section of the version being published into the GitHub release.
 Cada versión lista sus cambios en inglés y en español. El flujo de publicación
 copia la sección de la versión que se publica a la release de GitHub.
 
+## [Unreleased]
+
+### English
+
+- The video wallpaper gallery shows four rows, its button says where it leads, and
+  previews load only when the pointer rests on a video.
+- Going back to a video wallpaper you already used no longer downloads it again: Muelle
+  keeps the last ones, up to 500 MB, and removes the oldest by itself.
+
+### Español
+
+- La galería de fondos en video muestra cuatro filas, su botón dice adónde lleva y las
+  muestras solo se cargan al detener el puntero sobre un video.
+- Volver a un fondo en video que ya usaste no lo descarga otra vez: Muelle conserva los
+  últimos, hasta 500 MB, y borra los más antiguos por su cuenta.
+
 ## [0.1.61]
 
 ### English

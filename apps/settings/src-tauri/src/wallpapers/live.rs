@@ -3,11 +3,12 @@
 //! video the user picks is downloaded. The list is read from their pages.
 
 use std::{
+    cmp::Reverse,
     fs,
     io::{Read, Write},
     path::Path,
     sync::atomic::{AtomicBool, Ordering},
-    time::Duration,
+    time::{Duration, SystemTime},
 };
 
 use muelle_shell::{launcher, system, video_wallpaper};
@@ -20,6 +21,8 @@ const SITE: &str = "https://motionbgs.com";
 const MAX_PAGE: u64 = 2 * 1024 * 1024;
 const MAX_PICTURE: u64 = 20 * 1024 * 1024;
 const MAX_VIDEO: u64 = 500 * 1024 * 1024;
+/// What the videos kept on the disk may take together.
+const MAX_KEPT: u64 = 500 * 1024 * 1024;
 
 static CANCELLED: AtomicBool = AtomicBool::new(false);
 
@@ -325,21 +328,59 @@ fn download(
     result.map(|()| StatusCode::OK)
 }
 
-/// Videos take tens of megabytes: only the one in use stays. One still
-/// playing cannot be removed yet and goes with the next change.
-fn remove_others(folder: &Path, id: u32) {
+/// Notes that `video` was chosen now, which is how the oldest is told.
+fn mark_used(video: &Path) {
+    let _ = fs::File::options()
+        .append(true)
+        .open(video)
+        .and_then(|file| file.set_modified(SystemTime::now()));
+}
+
+/// The last videos stay, so that going back to one downloads nothing: as many
+/// as fit in `limit` with the one in use, which always does. One still playing
+/// cannot be removed yet and goes with the next change.
+fn remove_old(folder: &Path, id: u32, limit: u64) {
     let Ok(files) = fs::read_dir(folder) else {
         return;
     };
-    for path in files.flatten().map(|file| file.path()) {
-        let ours = path
-            .extension()
-            .is_some_and(|kind| kind == "mp4" || kind == "jpg" || kind == "part");
-        let other = path
+    let mut videos = Vec::new();
+    let mut rest = Vec::new();
+    for file in files.flatten() {
+        let path = file.path();
+        let Some(own) = path
             .file_stem()
             .and_then(|stem| stem.to_str()?.parse::<u32>().ok())
-            .is_some_and(|other| other != id);
-        if ours && other {
+        else {
+            continue;
+        };
+        match path.extension().and_then(|kind| kind.to_str()) {
+            Some("mp4") => {
+                let (size, used) = file.metadata().map_or((0, SystemTime::UNIX_EPOCH), |data| {
+                    (
+                        data.len(),
+                        data.modified().unwrap_or(SystemTime::UNIX_EPOCH),
+                    )
+                });
+                videos.push((own != id, Reverse(used), own, size, path));
+            }
+            Some("jpg" | "part") => rest.push((own, path)),
+            _ => {}
+        }
+    }
+    // The one in use first, then from the latest to the oldest.
+    videos.sort();
+    let mut total = 0_u64;
+    let mut kept = vec![id];
+    for (other, _, own, size, path) in videos {
+        total = total.saturating_add(size);
+        if other && total > limit {
+            let _ = fs::remove_file(path);
+        } else {
+            kept.push(own);
+        }
+    }
+    for (own, path) in rest {
+        if !kept.contains(&own) {
             let _ = fs::remove_file(path);
         }
     }
@@ -392,7 +433,8 @@ fn apply(live: &Live, progress: impl FnMut(Progress)) -> Result<(), String> {
     // The picture is what says which video plays (`video_wallpaper`).
     set_static(&picture)?;
     muelle_shell::dock_link::notify_wallpaper_changed();
-    remove_others(&folder, id);
+    mark_used(&video);
+    remove_old(&folder, id, MAX_KEPT);
     Ok(())
 }
 
@@ -500,28 +542,51 @@ mod tests {
     }
 
     #[test]
-    fn only_the_chosen_video_stays_and_nothing_else_is_touched() -> Result<(), String> {
+    fn the_last_videos_stay_within_the_limit_and_nothing_else_is_touched() -> Result<(), String> {
         let root = Directory::new();
         fs::create_dir_all(&root.0).map_err(|error| error.to_string())?;
-        for name in [
-            "1.mp4",
-            "1.jpg",
-            "2.mp4",
-            "2.jpg",
-            "3.part",
-            "notes.txt",
-            "mine.jpg",
-        ] {
+        for name in ["notes.txt", "mine.jpg", "9.part"] {
             fs::write(root.0.join(name), b"x").map_err(|error| error.to_string())?;
         }
-        remove_others(&root.0, 2);
-        let mut left: Vec<String> = fs::read_dir(&root.0)
-            .map_err(|error| error.to_string())?
-            .flatten()
-            .map(|file| file.file_name().to_string_lossy().into_owned())
-            .collect();
-        left.sort();
-        assert_eq!(left, ["2.jpg", "2.mp4", "mine.jpg", "notes.txt"]);
+        let old = SystemTime::now() - Duration::from_secs(1000);
+        for id in 1..=4_u32 {
+            fs::write(root.0.join(format!("{id}.jpg")), b"x").map_err(|error| error.to_string())?;
+            let video = root.0.join(format!("{id}.mp4"));
+            fs::write(&video, [0_u8; 10]).map_err(|error| error.to_string())?;
+            fs::File::options()
+                .append(true)
+                .open(&video)
+                .and_then(|file| file.set_modified(old + Duration::from_secs(u64::from(id))))
+                .map_err(|error| error.to_string())?;
+        }
+        let left = || -> Result<Vec<String>, String> {
+            let mut left: Vec<String> = fs::read_dir(&root.0)
+                .map_err(|error| error.to_string())?
+                .flatten()
+                .map(|file| file.file_name().to_string_lossy().into_owned())
+                .collect();
+            left.sort();
+            Ok(left)
+        };
+        // Going back to the first makes it the latest, and the second the oldest.
+        mark_used(&root.0.join("1.mp4"));
+        remove_old(&root.0, 4, 30);
+        assert_eq!(
+            left()?,
+            [
+                "1.jpg",
+                "1.mp4",
+                "3.jpg",
+                "3.mp4",
+                "4.jpg",
+                "4.mp4",
+                "mine.jpg",
+                "notes.txt"
+            ]
+        );
+        // The one in use stays even when it alone is over the limit.
+        remove_old(&root.0, 3, 5);
+        assert_eq!(left()?, ["3.jpg", "3.mp4", "mine.jpg", "notes.txt"]);
         Ok(())
     }
 

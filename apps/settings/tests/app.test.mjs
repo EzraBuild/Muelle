@@ -735,6 +735,14 @@ test("the video gallery asks its site for nothing until it is about to be seen",
     ),
   );
   liveButtons(view)[0].props.onPointerEnter();
+  liveButtons(view)[0].props.onPointerLeave();
+  await view.advance(1000);
+  assert.ok(
+    !renderToStaticMarkup(view.body()).includes("<video"),
+    "a pointer passing by loads no clip",
+  );
+  liveButtons(view)[0].props.onPointerEnter();
+  await view.advance(180);
   assert.ok(
     renderToStaticMarkup(view.body()).includes(
       'src="https://motionbgs.com/media/1/video-1.960x540.mp4"',
@@ -788,23 +796,23 @@ test("only the chosen video downloads, can be cancelled, and a failure keeps the
   );
 });
 
-test("more videos come nine at a time and then from the next page, without repeats", async () => {
+test("more videos come four rows at a time and then from the next page, without repeats", async () => {
   const { view, show } = await liveView({
     list: ({ path }) =>
       path === "/"
         ? {
-            items: Array.from({ length: 12 }, (_, index) => liveItem(index)),
+            items: Array.from({ length: 15 }, (_, index) => liveItem(index)),
             next: "/2/",
           }
-        : { items: [liveItem(11), liveItem(12)], next: null },
+        : { items: [liveItem(14), liveItem(15)], next: null },
   });
   show();
   await view.rerun();
-  assert.equal(liveButtons(view).length, 9);
+  assert.equal(liveButtons(view).length, 12);
   view.button(texts.en.liveWallpaperMore);
   await settle();
   assert.deepEqual(view.liveCalls.at(-1), { query: "", path: "/2/" });
-  assert.equal(liveButtons(view).length, 13);
+  assert.equal(liveButtons(view).length, 16);
   assert.ok(
     !renderToStaticMarkup(view.body()).includes(texts.en.liveWallpaperMore),
   );

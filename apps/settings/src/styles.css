@@ -2235,18 +2235,39 @@ textarea:focus-visible {
 .live-wallpapers {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px 14px 14px;
+  gap: 12px;
+  padding: 4px 14px 14px;
 }
 
 .live-search {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline-start: 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  color: inherit;
+  border-radius: 9px;
+  color: var(--text-dim);
   background: var(--hover);
+  transition: border-color 0.15s ease;
+}
+
+.live-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.live-search svg {
+  flex: none;
+}
+
+.live-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px 7px 0;
+  border: 0;
+  outline: none;
+  color: var(--text);
+  background: none;
   font: inherit;
 }
 
@@ -2257,13 +2278,18 @@ textarea:focus-visible {
 }
 
 .live-lists button {
-  padding: 4px 11px;
+  padding: 4px 12px;
   border: 0;
   border-radius: 999px;
   color: var(--text);
   background: var(--hover);
   font: inherit;
   font-size: 12px;
+  transition: background 0.15s ease;
+}
+
+.live-lists button:not([aria-pressed="true"]):hover {
+  background: var(--track);
 }
 
 .live-lists button[aria-pressed="true"] {
@@ -2274,7 +2300,11 @@ textarea:focus-visible {
 .live-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
+}
+
+.live-grid .wallpaper-image {
+  border-radius: 10px;
 }
 
 .wallpaper-image video {
@@ -2286,19 +2316,41 @@ textarea:focus-visible {
 }
 
 .live-waiting {
-  opacity: 0.6;
+  animation: live-wait 1.4s ease-in-out infinite alternate;
 }
 
-.live-quality {
-  position: absolute;
-  left: 6px;
-  top: 6px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.55);
+@keyframes live-wait {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.wallpaper-image video {
+  animation: live-in 0.25s ease;
+}
+
+@keyframes live-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.live-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.live-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-name b {
+  flex: none;
   font-size: 10px;
-  font-weight: 700;
+  opacity: 0.8;
 }
 
 .live-foot {
@@ -2309,6 +2361,18 @@ textarea:focus-visible {
   min-height: 26px;
   color: var(--text-dim);
   font-size: 12px;
+}
+
+.live-foot .push {
+  color: var(--text);
+}
+
+/* A video already on the disk is set before this shows. */
+.live-download {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: live-in 0.2s ease 0.5s backwards;
 }
 
 .live-foot progress {
@@ -2386,6 +2450,11 @@ textarea:focus-visible {
   .wallpaper-image img,
   .wallpaper-name {
     transition: none;
+  }
+
+  .live-waiting,
+  .wallpaper-image video {
+    animation: none;
   }
 
   .wallpaper-choice:hover .wallpaper-image img {
