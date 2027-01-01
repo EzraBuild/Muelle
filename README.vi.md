@@ -29,8 +29,7 @@
 - Chọn cạnh màn hình cho thanh dock trong Settings → Dock → *Position on screen* (Vị trí trên màn hình):
   cạnh trái, cạnh dưới hoặc cạnh phải. Mặc định là cạnh dưới.
 - Trong Settings → Dock → *Apps shown* (Ứng dụng hiển thị), hiển thị ứng dụng đang chạy của tất cả màn hình hoặc chỉ màn hình hiện tại. Các ứng dụng đã ghim (pinned) vẫn xuất hiện trên mọi thanh Dock.
-- Khởi 
-chạy, ghim, sắp xếp lại và quản lý ứng dụng, bao gồm cả ứng dụng gần đây và cửa sổ đang mở.
+- Khởi chạy, ghim, sắp xếp lại và quản lý ứng dụng, bao gồm cả ứng dụng gần đây và cửa sổ đang mở.
 - Nhóm các ứng dụng đã ghim thành một biểu tượng dock duy nhất: kéo thả một ứng dụng lên ứng dụng khác, nhấp
   vào nhóm để xòe các ứng dụng ra, và kéo một ứng dụng ra khỏi nhóm để đưa nó về trạng thái cũ.
 - Di chuột qua một ứng dụng đang chạy để hiển thị bản xem trước trực tiếp có tiêu đề của các cửa sổ thuộc ứng dụng đó
@@ -103,7 +102,7 @@ Sau đó Muelle sẽ tự động cập nhật lên phiên bản mới nhất.
 
 1. Chạy tệp `Muelle-Setup.exe`. Ứng dụng sẽ được cài đặt chỉ cho tài khoản người dùng của bạn: không cần quyền
    quản trị viên, không có trình hướng dẫn phức tạp, chỉ mất khoảng hai giây.
-2. Vì Muelle là một phần mềm mới, Windows SmartScreen có thể chưa nhậnγν nhận diện và hiển thị cảnh báo bảo vệ PC của bạn. Hãy chọn **Thông tin thêm (More info) → Chạy bất chấp (Run anyway)**. Xem thêm tại
+2. Vì Muelle là một phần mềm mới, Windows SmartScreen có thể chưa nhận diện và hiển thị cảnh báo bảo vệ PC của bạn. Hãy chọn **Thông tin thêm (More info) → Chạy bất chấp (Run anyway)**. Xem thêm tại
    [chính sách ký mã nguồn](https://muelle.crafter.run/code-signing-policy).
 3. Mở **Muelle** từ menu Start, sau đó chọn **Dock** để
    cá nhân hóa thanh dock và thanh menu phía trên.

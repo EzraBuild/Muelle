@@ -4,8 +4,8 @@ use windows::Win32::{
 };
 
 use super::fullscreen::{
-    fills_screen, fullscreen_owner_chain, intersects, is_lock_app, is_shell_overlay_host,
-    window_is_on,
+    content_fills, fills_screen, fullscreen_owner_chain, intersects, is_lock_app,
+    is_shell_overlay_host, window_is_on,
 };
 use super::*;
 
@@ -802,4 +802,23 @@ fn packaged_window_uses_its_own_registered_app_identity() {
         }),
         claude
     );
+}
+
+#[test]
+fn a_borderless_game_one_border_off_the_display_fills_it() {
+    let rect = |left, top, right, bottom| RECT {
+        left,
+        top,
+        right,
+        bottom,
+    };
+    for x in [0, -2560] {
+        let screen = rect(x, 0, x + 2560, 1440);
+        // As measured on Dota 2.
+        assert!(content_fills(rect(x - 8, -8, x + 2552, 1432), screen));
+        // Under a title bar, smaller, or on its way to another display.
+        assert!(!content_fills(rect(x, 31, x + 2560, 1440), screen));
+        assert!(!content_fills(rect(x - 8, -8, x + 2540, 1432), screen));
+        assert!(!content_fills(rect(x - 300, -8, x + 2260, 1432), screen));
+    }
 }

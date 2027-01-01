@@ -24,6 +24,7 @@ pub mod log;
 pub mod menu_icon;
 pub mod monitor;
 pub mod names;
+pub mod network;
 pub mod pins;
 pub mod power;
 pub mod power_mode;

@@ -569,6 +569,8 @@ fn main() {
             open_repository,
             diagnostics::diagnostics,
             diagnostics::import_settings,
+            diagnostics::save_backup,
+            diagnostics::restore_backup,
             weather::locate_weather,
             weather_cities::search_weather_cities,
             weather::cancel_weather_location,

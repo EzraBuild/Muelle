@@ -784,7 +784,7 @@ fn place(window: HWND, origin: Origin) -> windows::core::Result<()> {
             flags |= SWP_NOSIZE;
         }
         if core_window {
-            region::leaving_home(window, rect);
+            region::leaving_home(window, rect, size != wanted);
         }
         // Never activate, reparent or change the panel's z-order/style.
         unsafe { SetWindowPos(window, None, at.0, at.1, wanted.0, wanted.1, flags) }?;

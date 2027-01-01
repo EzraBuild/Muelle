@@ -10,6 +10,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- The seventh wallpaper has a new image in Settings and on the website. Existing
+  app versions can still download the previous image.
 - Spotlight finds apps by the name of their program too, so `cmd`, `regedit` or `notepad`
   find Command Prompt, Registry Editor and Notepad when Windows shows their names in
   another language (#505).
@@ -17,9 +19,17 @@ copia la sección de la versión que se publica a la release de GitHub.
   it walks on top of your windows, leaps and floats between them, and falls when one
   moves or closes. Pick it up, throw it, or hang it from the menu bar and pull: its
   arms stretch until it gets tired. Off by default (#492).
+- Settings → System can now save your settings, pinned apps, groups and folders to a file, and restore them on this or another computer (#511).
+- Pinned folders can be dragged to change their order (#510).
+- The Dock stays hidden over borderless games whose window sits a few pixels off the screen, such as Dota 2, and when you click on another display (#508).
+- The network icon follows the Wi-Fi signal as it changes, and no longer trusts an old answer after sleep (#513).
+- Battery level of mice with the Compx 8K receiver, such as the ATK Blazing Sky X1 V2 Ultimate (#516).
+- Windows' notification panel no longer opens with its foot cut off from time to time (#422).
 
 ### Español
 
+- El fondo número siete tiene una imagen nueva en Ajustes y en la web. Las
+  versiones anteriores de la app aún pueden descargar la imagen anterior.
 - Spotlight también encuentra las apps por el nombre de su programa: `cmd`, `regedit` o
   `notepad` encuentran el Símbolo del sistema, el Editor del Registro y el Bloc de notas
   aunque Windows muestre sus nombres en otro idioma (#505).
@@ -27,6 +37,12 @@ copia la sección de la versión que se publica a la release de GitHub.
   escritorio*, camina sobre tus ventanas, salta y flota entre ellas, y se cae cuando una
   se mueve o se cierra. Levántala, lánzala, o cuélgala de la barra superior y tira de
   ella: sus brazos se estiran hasta que se cansa. Desactivado por defecto (#492).
+- En Ajustes → Sistema puedes guardar en un archivo tus ajustes, apps fijadas, grupos y carpetas, y restaurarlos en este PC o en otro (#511).
+- Las carpetas fijadas se pueden arrastrar para cambiar su orden (#510).
+- El Dock sigue oculto sobre los juegos sin bordes cuya ventana está corrida unos píxeles, como Dota 2, y al hacer clic en otra pantalla (#508).
+- El icono de red sigue la señal Wi-Fi cuando cambia, y ya no se fía de un dato viejo al despertar el equipo (#513).
+- Batería de los ratones con el receptor Compx 8K, como el ATK Blazing Sky X1 V2 Ultimate (#516).
+- El panel de notificaciones de Windows ya no se abre a veces con la parte de abajo cortada (#422).
 
 ## [0.1.62]
 

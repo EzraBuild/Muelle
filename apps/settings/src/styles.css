@@ -4016,6 +4016,11 @@ textarea:focus-visible {
   gap: 8px;
 }
 
+.push-pair {
+  display: flex;
+  gap: 8px;
+}
+
 .import-settings {
   display: flex;
   flex-direction: column;

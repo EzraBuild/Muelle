@@ -255,7 +255,7 @@ pub(super) fn fills_screen(hwnd: HWND, screen: RECT) -> bool {
         };
         ClientToScreen(hwnd, &mut top_left).as_bool()
             && ClientToScreen(hwnd, &mut bottom_right).as_bool()
-            && covers(
+            && content_fills(
                 RECT {
                     left: top_left.x,
                     top: top_left.y,
@@ -265,4 +265,17 @@ pub(super) fn fills_screen(hwnd: HWND, screen: RECT) -> bool {
                 screen,
             )
     }
+}
+
+/// Whether the content of a window that covers `screen` fills it too. Some
+/// borderless games are as large as the display but sit a window border up and
+/// to the left of it (Dota 2, issue #508).
+pub(super) fn content_fills(content: RECT, screen: RECT) -> bool {
+    /// The border of a window at 300 % scaling.
+    const BORDER: i32 = 24;
+    covers(content, screen)
+        || (content.right - content.left >= screen.right - screen.left
+            && content.bottom - content.top >= screen.bottom - screen.top
+            && (0..=BORDER).contains(&(screen.left - content.left))
+            && (0..=BORDER).contains(&(screen.top - content.top)))
 }

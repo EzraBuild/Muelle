@@ -1196,6 +1196,7 @@ pub struct MenuBar {
     keyboard: Option<keyboard::MusicKeyboard>,
     /// Held for their callbacks; dropping them unsubscribes.
     _network: Option<NetworkWatch>,
+    _signal: Option<muelle_shell::network::SignalWatch>,
     /// Hears when apps start or stop using the microphone or camera.
     privacy_watch: Option<RegistryWatch>,
     /// Windows' taskbar preferences, including the battery percentage.

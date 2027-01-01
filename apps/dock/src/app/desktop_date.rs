@@ -135,10 +135,11 @@ impl App {
         match event {
             Event::Tick => {
                 self.sync_desktop_date();
-                if self
-                    .desktop_date
-                    .as_mut()
-                    .is_some_and(Widget::wallpaper_changed)
+                if needs_sample(&self.config.desktop_date)
+                    && self
+                        .desktop_date
+                        .as_mut()
+                        .is_some_and(Widget::wallpaper_changed)
                 {
                     self.sample_desktop_date();
                 }

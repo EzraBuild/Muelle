@@ -261,6 +261,16 @@ pub const PROFILES: &[Profile] = &[
         model: Model::Compx,
         slots: 1,
     },
+    // Compx 8K receiver, as the ATK Blazing Sky X1 V2 Ultimate comes with
+    // (issue #516). Same collection and reports as the M916 above.
+    Profile {
+        vendor: 0x373b,
+        product: 0x11d9,
+        page: 0xff02,
+        usage: 2,
+        model: Model::Compx,
+        slots: 1,
+    },
     // Dareu A950 2.4 GHz receiver (Compx OEM, issue #361). Interface 1:
     // commands via 17-byte feature report on FF02:0002, replies via 17-byte
     // input report 0x09 on FF01:0000.
@@ -1297,6 +1307,10 @@ mod tests {
         assert!(!profile.accepts_collection(0xff03, 0, 8, 0, 0));
         assert!(!profile.accepts_collection(0xff02, 2, 17, 0, 0));
         assert_eq!(profile.output_report(17), 8);
+        // The 8K receiver of issue #516 speaks the same way.
+        let path = path.replace("vid_3554&pid_f5d5", "vid_373b&pid_11d9");
+        assert_eq!(profile_path(&path).map(|p| p.model), Some(Model::Compx));
+        assert!(profile_path(&path.replace("mi_01", "mi_00")).is_none());
     }
 
     #[test]

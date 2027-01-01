@@ -624,6 +624,12 @@ export const diagnostics = () => invoke<string>("diagnostics");
 /** Applies a pasted report or config.json; pinned and recent apps stay. */
 export const importSettings = (text: string) =>
   invoke<Config>("import_settings", { text });
+/** Settings, pinned apps, groups and folders in a file. False if cancelled. */
+export const saveBackup = (kind: string) =>
+  invoke<boolean>("save_backup", { kind });
+/** Null if cancelled. */
+export const restoreBackup = (kind: string) =>
+  invoke<Config | null>("restore_backup", { kind });
 export const locateWeather = (language: string) =>
   invoke<LocatedWeather>("locate_weather", { language });
 export const searchWeatherCities = (query: string, language: string) =>

@@ -53,6 +53,7 @@ pub(super) struct State {
     watchers_active: bool,
     audio: Option<AudioWatch>,
     network: Option<NetworkWatch>,
+    signal: Option<muelle_shell::network::SignalWatch>,
     privacy_watch: Option<RegistryWatch>,
     settings_watch: Option<RegistryWatch>,
     /// The search button's setting has a key of its own.
@@ -130,6 +131,8 @@ impl App {
             let hwnd = self.input.0 as isize;
             self.dock_status.audio = AudioWatch::new(hwnd, STATUS_AUDIO_CHANGED);
             self.dock_status.network = NetworkWatch::new(hwnd, STATUS_NETWORK_CHANGED);
+            self.dock_status.signal =
+                muelle_shell::network::SignalWatch::new(hwnd, STATUS_NETWORK_CHANGED);
             self.dock_status.privacy_watch = status::watch_privacy(hwnd, STATUS_REGISTRY_CHANGED);
             self.dock_status.settings_watch =
                 status::watch_taskbar_settings(hwnd, STATUS_REGISTRY_CHANGED);
@@ -144,6 +147,7 @@ impl App {
         } else {
             self.dock_status.audio = None;
             self.dock_status.network = None;
+            self.dock_status.signal = None;
             self.dock_status.privacy_watch = None;
             self.dock_status.settings_watch = None;
             self.dock_status.search_watch = None;

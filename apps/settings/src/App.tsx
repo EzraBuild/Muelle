@@ -59,6 +59,8 @@ import {
   openRepository,
   diagnostics,
   importSettings,
+  restoreBackup,
+  saveBackup,
   pickClockTarget,
   pickFolder,
   saveConfig,
@@ -187,6 +189,9 @@ export function App() {
   const [importText, setImportText] = useState("");
   const [importState, setImportState] = useState<
     "" | "done" | "empty" | "invalid" | "error"
+  >("");
+  const [backupState, setBackupState] = useState<
+    "" | "saved" | "restored" | "invalid" | "error"
   >("");
   const [wallpaper, setWallpaper] = useState<string | null>(null);
   const wallpaperRevision = useRef(0);
@@ -643,6 +648,33 @@ export function App() {
           logError("import settings")(error);
       });
   }, [flushSettings, importText]);
+
+  const backupFailed = (error: unknown) => {
+    const invalid = String(error) === "invalid";
+    setBackupState(invalid ? "invalid" : "error");
+    if (!invalid) logError("backup")(error);
+  };
+
+  // Both write any change still waiting first, as the import does.
+  const runBackup = () => {
+    setBackupState("");
+    void flushSettings()
+      .then(() => saveBackup(t.backup))
+      .then((saved) => saved && setBackupState("saved"))
+      .catch(backupFailed);
+  };
+
+  const runRestore = () => {
+    setBackupState("");
+    void flushSettings()
+      .then(() => restoreBackup(t.backup))
+      .then((restored) => {
+        if (!restored) return;
+        setConfig(restored);
+        setBackupState("restored");
+      })
+      .catch(backupFailed);
+  };
 
   const showProject = useCallback(() => {
     openRepository()
@@ -2959,6 +2991,30 @@ export function App() {
                   >
                     {t.diagnosticsCopy}
                   </button>
+                </Row>
+                <Row
+                  icon={<SettingIcon name="folder" />}
+                  label={t.backup}
+                  hint={
+                    backupState === "saved"
+                      ? t.backupSaved
+                      : backupState === "restored"
+                        ? t.backupRestored
+                        : backupState === "invalid"
+                          ? t.backupInvalid
+                          : backupState === "error"
+                            ? t.backupError
+                            : t.backupHint
+                  }
+                >
+                  <div className="push-pair">
+                    <button type="button" className="push" onClick={runBackup}>
+                      {t.backupSave}
+                    </button>
+                    <button type="button" className="push" onClick={runRestore}>
+                      {t.backupRestore}
+                    </button>
+                  </div>
                 </Row>
                 <Row
                   icon={<SettingIcon name="import" />}

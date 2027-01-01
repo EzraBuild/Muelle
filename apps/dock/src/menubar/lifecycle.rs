@@ -286,6 +286,9 @@ impl MenuBar {
             _network: primary
                 .then(|| NetworkWatch::new(hwnd.0 as isize, STATUS_CHANGED))
                 .flatten(),
+            _signal: primary
+                .then(|| muelle_shell::network::SignalWatch::new(hwnd.0 as isize, STATUS_CHANGED))
+                .flatten(),
             privacy_watch: primary
                 .then(|| status::watch_privacy(hwnd.0 as isize, REGISTRY_CHANGED))
                 .flatten(),

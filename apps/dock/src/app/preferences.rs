@@ -214,6 +214,28 @@ impl App {
         self.apply_saved_config(saved)
     }
 
+    /// Settings restored a backup: what it pinned replaces what the dock has.
+    /// Apps this computer does not have leave it, as uninstalled ones do.
+    pub(super) fn restore_backup(&mut self) -> Result<()> {
+        let Ok(Some(saved)) = muelle_config::load(&muelle_config::default_path()) else {
+            return Ok(());
+        };
+        // Dropping what is held would save the old pins over the restored ones.
+        self.press = None;
+        self.drag = None;
+        self.ghost = None;
+        self.stop_drag_input();
+        self.roster = roster_from(&saved);
+        self.config.pinned.clone_from(&saved.pinned);
+        self.config.groups.clone_from(&saved.groups);
+        self.reload_config()?;
+        // The new roster does not know what is running yet.
+        self.sync()?;
+        self.refresh()?;
+        self.read_pins();
+        Ok(())
+    }
+
     pub(super) fn apply_saved_config(&mut self, saved: Config) -> Result<()> {
         // Pinned and recent apps belong to the dock; the settings app only
         // changes the rest.

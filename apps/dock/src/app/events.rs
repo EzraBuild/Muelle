@@ -1522,6 +1522,9 @@ pub(super) unsafe extern "system" fn wndproc(
             }
         }
         _ if CONFIG_CHANGED.get() == Some(&msg) => with_app("ajustes", |app| {
+            if w.0 == muelle_shell::dock_link::RESTORED {
+                return app.restore_backup();
+            }
             app.reload_config()?;
             if w.0 == muelle_shell::dock_link::PREVIEW_MASCOT {
                 app.preview_mascot();
