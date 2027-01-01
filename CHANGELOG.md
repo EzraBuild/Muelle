@@ -6,6 +6,20 @@ copies the section of the version being published into the GitHub release.
 Cada versión lista sus cambios en inglés y en español. El flujo de publicación
 copia la sección de la versión que se publica a la release de GitHub.
 
+## [Unreleased]
+
+### English
+
+- Spotlight finds apps by the name of their program too, so `cmd`, `regedit` or `notepad`
+  find Command Prompt, Registry Editor and Notepad when Windows shows their names in
+  another language (#505).
+
+### Español
+
+- Spotlight también encuentra las apps por el nombre de su programa: `cmd`, `regedit` o
+  `notepad` encuentran el Símbolo del sistema, el Editor del Registro y el Bloc de notas
+  aunque Windows muestre sus nombres en otro idioma (#505).
+
 ## [0.1.62]
 
 ### English
