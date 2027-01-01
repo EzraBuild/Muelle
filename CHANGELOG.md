@@ -10,6 +10,9 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- With tens of thousands of files in the Recycle Bin, the Dock no longer spends seconds of
+  processor time at startup and after each change to the bin: it stops at the first item
+  instead of having Windows add them all up.
 - The video wallpaper gallery shows four rows, its button says where it leads, and
   previews load only when the pointer rests on a video.
 - Going back to a video wallpaper you already used no longer downloads it again: Muelle
@@ -19,7 +22,9 @@ copia la sección de la versión que se publica a la release de GitHub.
   scroll bar is thin.
 
 ### Español
-
+- Con decenas de miles de archivos en la Papelera, el Dock ya no gasta segundos de
+  procesador al iniciarse ni tras cada cambio en ella: se detiene en el primer elemento en
+  vez de pedir a Windows que los sume todos.
 - La galería de fondos en video muestra cuatro filas, su botón dice adónde lleva y las
   muestras solo se cargan al detener el puntero sobre un video.
 - Volver a un fondo en video que ya usaste no lo descarga otra vez: Muelle conserva los
