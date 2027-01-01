@@ -319,6 +319,8 @@ pub struct MenuBarWidgets {
     pub music_visualizer: bool,
     /// The notification bell at the right end (`Config::menu_bar_notifications`).
     pub notifications: bool,
+    /// The keyboard layout / input language indicator (`Config::menu_bar_input_language`).
+    pub input_language: bool,
     /// CPU, memory and network speed (`Config::menu_bar_system_monitor`).
     pub system_monitor: bool,
     /// A circle before the app's name (`Config::menu_bar_circle`).
@@ -362,6 +364,7 @@ impl Default for MenuBarWidgets {
             island_hover_expand: false,
             music_visualizer: false,
             notifications: false,
+            input_language: true,
             system_monitor: false,
             circle: true,
             circle_menu: true,

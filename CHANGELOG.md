@@ -25,6 +25,9 @@ copia la sección de la versión que se publica a la release de GitHub.
 - The network icon follows the Wi-Fi signal as it changes, and no longer trusts an old answer after sleep (#513).
 - Battery level of mice with the Compx 8K receiver, such as the ATK Blazing Sky X1 V2 Ultimate (#516).
 - Windows' notification panel no longer opens with its foot cut off from time to time (#422).
+- The keyboard layout indicator (EN, RU, …) in the menu bar can be hidden in
+  Settings → Menu bar → *Input language*; off, it is not drawn and the layout is
+  not polled. On by default (#501).
 
 ### Español
 
@@ -43,6 +46,9 @@ copia la sección de la versión que se publica a la release de GitHub.
 - El icono de red sigue la señal Wi-Fi cuando cambia, y ya no se fía de un dato viejo al despertar el equipo (#513).
 - Batería de los ratones con el receptor Compx 8K, como el ATK Blazing Sky X1 V2 Ultimate (#516).
 - El panel de notificaciones de Windows ya no se abre a veces con la parte de abajo cortada (#422).
+- El indicador de distribución del teclado (EN, RU, …) en la barra superior se puede
+  ocultar en Ajustes → Barra superior → *Idioma de entrada*; desactivado, no se dibuja
+  ni se consulta la distribución. Activado por defecto (#501).
 
 ## [0.1.62]
 
