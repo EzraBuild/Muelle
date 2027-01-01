@@ -983,24 +983,6 @@ export function NotificationsTilePreview() {
   );
 }
 
-/** Two displays, each with its bar. */
-export function DisplaysTilePreview() {
-  const screen = (wide: boolean) => (
-    <span className="mini-display" data-wide={wide ? "" : undefined}>
-      <span className="mini-display-bar">
-        <i />
-        <i />
-      </span>
-    </span>
-  );
-  return (
-    <span className="mini-displays">
-      {screen(false)}
-      {screen(true)}
-    </span>
-  );
-}
-
 /** A window preview card: the capture over the window's title. */
 function PreviewCard() {
   return (

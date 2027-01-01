@@ -1,6 +1,6 @@
 import type { Config } from "./config";
 import spotlightVentura from "./assets/spotlight-ventura.webp";
-import spotlightWallpapers from "./assets/wallpapers/desktop-07.jpg";
+import spotlightWallpapers from "./assets/spotlight-wallpapers.webp";
 import {
   FEATURE_CATALOG,
   type FeatureAnnouncementMeta,

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Card, Row } from "./controls";
+import { SettingIcon } from "./visuals";
 import {
   applyLiveWallpaper,
   cancelLiveWallpaper,
@@ -28,7 +29,10 @@ const LISTS = [
   "/tag:superhero/",
   "/tag:dark/",
 ];
-const STEP = 9;
+/** Four rows of three. */
+const STEP = 12;
+/** A pointer crossing the gallery loads none of the clips on its way. */
+const HOVER_MS = 180;
 const TYPING_MS = 500;
 
 const picture = ({ id, file }: LiveWallpaper) =>
@@ -49,6 +53,8 @@ interface LiveTexts {
   liveWallpaperDownloading: string;
   liveWallpaperCancel: string;
   liveWallpaperSource: string;
+  /** "See the gallery", as the mascots' own button says. */
+  mascotGallery: string;
   wallpaperApplyLabel: string;
   wallpaperApplyError: string;
   saveRetry: string;
@@ -81,6 +87,14 @@ export function LiveWallpapers({
   const place = useRef<HTMLDivElement>(null);
   const request = useRef(0);
   const busy = useRef(false);
+  const hover = useRef(0);
+
+  const point = (id: number | null, wait = 0) => {
+    window.clearTimeout(hover.current);
+    if (wait) hover.current = window.setTimeout(() => setPlaying(id), wait);
+    else setPlaying(id);
+  };
+  useEffect(() => () => window.clearTimeout(hover.current), []);
 
   // The site hears from Muelle only once its gallery is about to be seen.
   useEffect(() => {
@@ -196,12 +210,11 @@ export function LiveWallpapers({
       <Row label={texts.liveWallpaperSource} hint={texts.liveWallpaperHint}>
         <button
           type="button"
-          className="push"
-          aria-label={texts.liveWallpaperSource}
-          title={texts.liveWallpaperSource}
+          className="push push-web"
           onClick={() => void openLiveWallpaperSite()}
         >
-          ↗
+          {texts.mascotGallery}
+          <SettingIcon name="external" size={12} />
         </button>
       </Row>
       <div
@@ -209,15 +222,29 @@ export function LiveWallpapers({
         ref={place}
         data-spotlight-target="live-wallpapers"
       >
-        <input
-          type="search"
-          className="live-search"
-          aria-label={texts.liveWallpaperSearch}
-          placeholder={texts.liveWallpaperSearch}
-          maxLength={80}
-          value={typed}
-          onChange={(event) => setTyped(event.target.value)}
-        />
+        <div className="live-search">
+          <svg
+            viewBox="0 0 16 16"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="7" cy="7" r="4.5" />
+            <path d="m10.5 10.5 3.5 3.5" />
+          </svg>
+          <input
+            type="search"
+            aria-label={texts.liveWallpaperSearch}
+            placeholder={texts.liveWallpaperSearch}
+            maxLength={80}
+            value={typed}
+            onChange={(event) => setTyped(event.target.value)}
+          />
+        </div>
         <div
           className="live-lists"
           role="group"
@@ -262,10 +289,10 @@ export function LiveWallpapers({
                   aria-busy={pending === item.id || undefined}
                   disabled={pending !== null}
                   onClick={() => void choose(item)}
-                  onPointerEnter={() => setPlaying(item.id)}
-                  onPointerLeave={() => setPlaying(null)}
-                  onFocus={() => setPlaying(item.id)}
-                  onBlur={() => setPlaying(null)}
+                  onPointerEnter={() => point(item.id, HOVER_MS)}
+                  onPointerLeave={() => point(null)}
+                  onFocus={() => point(item.id, HOVER_MS)}
+                  onBlur={() => point(null)}
                 >
                   <span className="wallpaper-image">
                     <img
@@ -287,11 +314,6 @@ export function LiveWallpapers({
                         disablePictureInPicture
                       />
                     ) : null}
-                    {item.uhd ? (
-                      <span className="live-quality" aria-hidden="true">
-                        4K
-                      </span>
-                    ) : null}
                     {pending === item.id ? (
                       <span className="wallpaper-pending" aria-hidden="true" />
                     ) : null}
@@ -307,8 +329,12 @@ export function LiveWallpapers({
                         </svg>
                       </span>
                     ) : null}
-                    <span className="wallpaper-name" aria-hidden="true">
-                      {item.title}
+                    <span
+                      className="wallpaper-name live-name"
+                      aria-hidden="true"
+                    >
+                      <span>{item.title}</span>
+                      {item.uhd ? <b>4K</b> : null}
                     </span>
                   </span>
                 </button>
@@ -316,7 +342,7 @@ export function LiveWallpapers({
         </div>
         <div className="live-foot">
           {pending !== null ? (
-            <>
+            <div className="live-download">
               <span role="status">
                 {texts.liveWallpaperDownloading}
                 {percent === undefined ? "" : ` ${percent} %`}
@@ -329,7 +355,7 @@ export function LiveWallpapers({
               >
                 {texts.liveWallpaperCancel}
               </button>
-            </>
+            </div>
           ) : failed ? (
             <span role="alert">{texts.wallpaperApplyError}</span>
           ) : state === "error" ? (
